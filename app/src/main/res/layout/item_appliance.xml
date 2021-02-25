@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="90pt"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/mainLL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="5pt"
+        android:layout_marginRight="5pt"
+        android:layout_marginBottom="10pt"
+        android:layout_gravity="bottom"
+        android:elevation="3pt"
+        app:cardElevation="3pt"
+        app:cardCornerRadius="3pt">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/applianceNameTV"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Device Name"
+                android:layout_marginTop="30pt"
+                android:layout_marginBottom="5pt"
+                style="@style/YellowDarkSmallTVStyle"/>
+
+        </RelativeLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <ImageView
+        android:id="@+id/applianceImageIV"
+        android:layout_width="50pt"
+        android:layout_height="50pt"
+        android:background="@drawable/round_image_view_2"
+        app:layout_anchor="@id/mainLL"
+        android:elevation="4pt"
+        android:scaleType="fitXY"
+        android:padding="7pt"
+        app:layout_anchorGravity="center|top"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

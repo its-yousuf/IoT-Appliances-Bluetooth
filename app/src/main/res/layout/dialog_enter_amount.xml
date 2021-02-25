@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <RelativeLayout
+        android:id="@+id/mainRL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/round_dialog"
+        android:layout_marginBottom="15pt"
+        android:layout_marginTop="3pt"
+        android:layout_marginLeft="3pt"
+        android:layout_marginRight="3pt"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/dialog_TitleTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="5pt"
+            android:text="Enter Amount"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            android:gravity="center"
+            android:layout_centerHorizontal="true"
+            style="@style/TextAppearance.AppCompat.Headline"
+            android:textColor="@color/yellowColorPrimary"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/dialog_amountTIL"
+            android:layout_below="@id/dialog_TitleTV"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10pt"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+            app:boxBackgroundColor="@color/yellowColorLight"
+            app:hintTextColor="@color/white"
+            app:prefixText="Rs. "
+            app:prefixTextColor="@color/white"
+            android:textColorHint="@color/white"
+            app:boxCornerRadiusTopEnd="5pt"
+            app:boxCornerRadiusTopStart="5pt"
+            app:endIconMode="clear_text"
+            android:hint="Amount">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/dialog_amountTIET"
+                android:textColor="@color/white"
+                android:inputType="number"
+                android:imeOptions="actionDone"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/dialog_closeIB"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_close"
+        android:tint="@color/yellowColorPrimary"
+        android:background="@drawable/close_background"
+        app:layout_anchor="@id/mainRL"
+        app:layout_anchorGravity="top|left"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/dialog_okBN"
+        android:layout_centerHorizontal="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20pt"
+        android:text="OK"
+        app:cornerRadius="5pt"
+        android:background="@color/yellowColorPrimary"
+        app:layout_anchor="@id/mainRL"
+        app:layout_anchorGravity="bottom|center_horizontal"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5pt"
+    android:elevation="5pt"
+    android:orientation="vertical"
+    android:background="@drawable/curve_value_background">
+
+    <View
+        android:layout_margin="5pt"
+        android:layout_width="match_parent"
+        android:layout_height="3pt"
+        android:background="@drawable/curve_view"/>
+
+    <TextView
+        android:id="@+id/headingTV"
+        android:layout_marginTop="5pt"
+        android:layout_marginLeft="5pt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/WhiteHeadingTVStyle"
+        android:text="Heading"/>
+
+    <TextView
+        android:id="@+id/valueTV"
+        android:layout_marginLeft="5pt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/WhiteLargeTVStyle"
+        android:text="Value"/>
+
+    <TextView
+        android:id="@+id/unitTV"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2pt"
+        android:layout_marginRight="5pt"
+        android:layout_marginBottom="5pt"
+        android:layout_gravity="end"
+        style="@style/WhiteMediumTVStyle"
+        android:text="Unit"/>
+
+</LinearLayout>

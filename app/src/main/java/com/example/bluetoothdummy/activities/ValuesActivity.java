@@ -80,6 +80,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private ImageButton dialog_closeIB;
     private MaterialButton dialog_okBN;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

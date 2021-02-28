@@ -16,6 +16,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.Html;
 import android.text.InputType;
@@ -54,6 +55,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private Activity activity;
     private UtilityClass utilityClass;
     // Appliance UI
+    private MaterialButton turnOnBN;
     private TextView toolbarTitleTV;
     private RecyclerView valueRV;
     private ImageButton backIB;
@@ -72,7 +74,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             previousFrequencyValue = "", previousPfValue = "", previousTimeValue = "";
     private Boolean isVoltageValueGiven, isCurrentValueGiven, isPowerValueGiven, isEnergyValueGiven,
             isFrequencyValueGiven, isPfValueGiven, isTimeValueGiven;
-    private double actual_unit = -1;
+    private double actual_unit = -1, total_units_per_day = -1;
+    private boolean isDialogCreated = false;
     // Dialog variables
     private AlertDialog enterAmountDialog;
     private TextInputLayout dialog_amountTIL;
@@ -101,6 +104,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         activity = this;
         utilityClass = new UtilityClass(activity);
         // Appliance UI
+        turnOnBN = findViewById(R.id.turnOnBN);
         toolbarTitleTV = findViewById(R.id.toolbarTitleTV);
         toolbarTitleTV.setText(applianceName);
         optionTIL = findViewById(R.id.optionsTIL);
@@ -118,6 +122,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void bindListeners() {
         backIB.setOnClickListener(this);
+        turnOnBN.setOnClickListener(this);
         optionACTV.setOnFocusChangeListener(this);
         optionACTV.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -348,8 +353,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
                                             valueRV.setAdapter(adapter);
 
-                                            String[] time_arr = valueModelsArray[6].getValue().split(":");
-                                            actual_unit = Double.valueOf(valueModelsArray[2].getValue()) * Integer.valueOf(time_arr[0]);
+                                            actual_unit = Double.valueOf(valueModelsArray[3].getValue());
+                                            if (total_units_per_day != -1 && actual_unit > total_units_per_day && !isDialogCreated) {
+                                                isDialogCreated = true;
+                                                showTurnOffDialog();
+                                            }
                                         }
                                     });
                                 }
@@ -376,6 +384,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             enterAmountDialog.dismiss();
         } else if (v == dialog_okBN) {
             validateAmount();
+        } else if (v == turnOnBN) {
+            turnOnBN.setVisibility(View.GONE);
+            sendData("92");
+            showData();
         }
     }
 
@@ -383,27 +395,37 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         String amount = dialog_amountTIET.getText().toString().trim();
         if (utilityClass.checkIsNullOrEmpty(amount)) {
             utilityClass.enableTILError(dialog_amountTIL, "Can not be empty");
+        } else if (amount.equalsIgnoreCase("0")) {
+            utilityClass.enableTILError(dialog_amountTIL, "Amount can not be '0'");
         } else {
-            int val = Integer.parseInt(amount);
-            if (val <= 579) {
-                utilityClass.enableTILError(dialog_amountTIL, "Amount should be greater than Rs. 579");
-            } else {
-                for (int i = 0; i < estimationModelList.size(); i++) {
-                    if (val < estimationModelList.get(i).getRupees()) {
-                        int rupees = estimationModelList.get(i).getRupees();
-                        double rate = estimationModelList.get(i - 1).getRate();
-                        int unit = estimationModelList.get(i).getUnit();
-                        double total_units_per_month = (unit + ((val - rupees) / rate));
-                        double total_units_per_day = (total_units_per_month / 30);
-                        utilityClass.showToast(total_units_per_day + "");
-                        if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                            showTurnOffDialog();
-                        }
-                        break;
+            int input = Integer.parseInt(amount);
+            for (int i = 0; i < estimationModelList.size(); i++) {
+                if (input <= 579) {
+                    double total_units_per_month = (input / estimationModelList.get(0).getRate());
+                    total_units_per_day = (total_units_per_month / 30);
+                    Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                    Log.e("UNIT", "Actual Units: " + actual_unit);
+                    if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                        showTurnOffDialog();
                     }
+                    break;
                 }
-                enterAmountDialog.dismiss();
+                if (input < estimationModelList.get(i).getRupees()) {
+                    int rupees = estimationModelList.get(i - 1).getRupees();
+                    double rate = estimationModelList.get(i).getRate();
+                    int unit = estimationModelList.get(i -1 ).getUnit();
+                    double total_units_per_month = (unit + ((input - rupees) / rate));
+                    total_units_per_day = (total_units_per_month / 30);
+                    Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                    Log.e("UNIT", "Actual Units: " + actual_unit);
+                    if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                        isDialogCreated = true;
+                        showTurnOffDialog();
+                    }
+                    break;
+                }
             }
+            enterAmountDialog.dismiss();
         }
     }
 
@@ -433,7 +455,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         builder.setNegativeButton("Turn Off", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                dialog.dismiss();
+//                dialog.dismiss();
+                dataReadingThread.interrupt();
+                turnOnBN.setVisibility(View.VISIBLE);
+                sendData("551");
             }
         });
         AlertDialog dialog = builder.create();
@@ -442,6 +467,14 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         dialog.show();
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setTextColor(getColor(R.color.yellowColorPrimary));
         dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setTextColor(Color.RED);
+    }
+
+    private void sendData(String data) {
+        try {
+            SingleInstance.mBTSocket.getOutputStream().write(data.getBytes());
+        } catch (Exception e) {
+            Log.e(TAG, "sendData: " + e);
+        }
     }
 
     @Override

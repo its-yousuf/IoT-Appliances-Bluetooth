@@ -36,6 +36,17 @@
             android:foreground="?selectableItemBackground"
             android:layout_marginLeft="10pt"/>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/turnOnBN"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            app:backgroundTint="@color/white"
+            android:layout_marginRight="10pt"
+            android:layout_centerInParent="true"
+            android:text="On"
+            android:visibility="gone"/>
     </RelativeLayout>
 
 

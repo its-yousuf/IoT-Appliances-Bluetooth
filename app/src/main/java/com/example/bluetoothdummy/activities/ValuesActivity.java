@@ -216,7 +216,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         headingUnitModelList.add(new HeadingUnitModel("Power", "W"));
         headingUnitModelList.add(new HeadingUnitModel("Energy", "KWH"));
         headingUnitModelList.add(new HeadingUnitModel("Frequency", "HZ"));
-        headingUnitModelList.add(new HeadingUnitModel("Pf", "-"));
+        headingUnitModelList.add(new HeadingUnitModel("Pf", "pf"));
         headingUnitModelList.add(new HeadingUnitModel("Time", "HH:MM:SS"));
 
         estimationModelList = new ArrayList<>();
@@ -313,9 +313,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                             previousTimeValue = values[k];
                                             valueModelsArray[6] = new ValueModel(previousTimeValue, headingUnitModelList.get(6));
 //                                            valueModelList.add(new ValueModel(previousTimeValue, headingUnitModelList.get(6)));
-                                        } else {
+                                        } else if (values[k].contains("pf")) {
                                             isPfValueGiven = true;
-                                            previousPfValue = values[k];
+                                            previousPfValue = values[k].substring(0, values[k].length()-2);
                                             valueModelsArray[5] = new ValueModel(previousPfValue, headingUnitModelList.get(5));
 //                                            valueModelList.add(new ValueModel(previousPfValue, headingUnitModelList.get(5)));
                                         }
@@ -386,7 +386,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             validateAmount();
         } else if (v == turnOnBN) {
             turnOnBN.setVisibility(View.GONE);
-            sendData("92");
+            sendData(92);
+            sendData(2);
             showData();
         }
     }
@@ -458,7 +459,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 //                dialog.dismiss();
                 dataReadingThread.interrupt();
                 turnOnBN.setVisibility(View.VISIBLE);
-                sendData("551");
+               sendData(51); // sending value as string bytes
+//                sendData(16); // sending value as int
+                sendData(1); // sending value as int
             }
         });
         AlertDialog dialog = builder.create();
@@ -471,7 +474,15 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void sendData(String data) {
         try {
-            SingleInstance.mBTSocket.getOutputStream().write(data.getBytes());
+            SingleInstance.mBTSocket.getOutputStream().write(data.getBytes()); // bytes[] -> string -> double/int // [10,20,30] -> "1.2" -> double.parse(1.2)
+        } catch (Exception e) {
+            Log.e(TAG, "sendData: " + e);
+        }
+    }
+
+    private void sendData(int data) {
+        try {
+            SingleInstance.mBTSocket.getOutputStream().write(data);
         } catch (Exception e) {
             Log.e(TAG, "sendData: " + e);
         }

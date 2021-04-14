@@ -17,10 +17,18 @@
 
         <TextView
             android:id="@+id/toolbarTitleTV"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5pt"
-            android:layout_centerInParent="true"
+            android:layout_centerVertical="true"
+            android:layout_toRightOf="@id/backIB"
+            android:layout_marginLeft="2pt"
+            android:layout_marginRight="2pt"
+            android:layout_toLeftOf="@id/resetBN"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:text="Appliance name"
             style="@style/TextAppearance.AppCompat.Headline"
             android:textAllCaps="true"
             android:textColor="@color/white"/>
@@ -43,9 +51,23 @@
             android:layout_alignParentRight="true"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             app:backgroundTint="@color/white"
-            android:layout_marginRight="10pt"
+            android:layout_marginRight="2pt"
             android:layout_centerInParent="true"
+            android:minWidth="0dp"
             android:text="On"
+            android:visibility="gone"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/resetBN"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toLeftOf="@id/turnOnBN"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            app:backgroundTint="@color/white"
+            android:layout_marginRight="2pt"
+            android:layout_centerInParent="true"
+            android:minWidth="0dp"
+            android:text="Reset"
             android:visibility="gone"/>
     </RelativeLayout>
 

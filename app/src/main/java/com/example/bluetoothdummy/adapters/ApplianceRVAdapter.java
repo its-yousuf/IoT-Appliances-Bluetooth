@@ -44,7 +44,7 @@ public class ApplianceRVAdapter extends RecyclerView.Adapter<ApplianceRVAdapter.
         return applianceModelList.size();
     }
 
-    public class ItemAppliance extends RecyclerView.ViewHolder implements View.OnClickListener {
+    public class ItemAppliance extends RecyclerView.ViewHolder {
 
         private ImageView applianceImageIV;
         private TextView applianceNameTV;
@@ -60,16 +60,14 @@ public class ApplianceRVAdapter extends RecyclerView.Adapter<ApplianceRVAdapter.
             applianceModel = model;
             Glide.with(itemView.getContext()).load(model.getApplianceImage()).into(applianceImageIV);
             applianceNameTV.setText(model.getApplianceName());
-            itemView.setOnClickListener(this);
-        }
-
-        @Override
-        public void onClick(View v) {
-            if (v == itemView) {
-                Intent intent = new Intent(itemView.getContext(), ValuesActivity.class);
-                intent.putExtra("applianceName", applianceModel.getApplianceName());
-                itemView.getContext().startActivity(intent);
-            }
+            itemView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent intent = new Intent(itemView.getContext(), ValuesActivity.class);
+                    intent.putExtra("applianceModel", model);
+                    itemView.getContext().startActivity(intent);
+                }
+            });
         }
     }
 

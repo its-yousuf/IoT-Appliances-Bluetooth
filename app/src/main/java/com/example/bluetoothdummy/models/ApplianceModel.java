@@ -1,19 +1,17 @@
 package com.example.bluetoothdummy.models;
 
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
+import java.io.Serializable;
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
-
-public class ApplianceModel {
-    private int applianceImage;
+public class ApplianceModel implements Serializable {
+    private int applianceImage, identifier_on, identifier_off, identifier_extra;
     private String applianceName;
 
-    public ApplianceModel(int applianceImage, String applianceName) {
+    public ApplianceModel(int applianceImage, String applianceName, int identifier_on, int identifier_off, int identifier_extra) {
         this.applianceImage = applianceImage;
         this.applianceName = applianceName;
+        this.identifier_on = identifier_on;
+        this.identifier_off = identifier_off;
+        this.identifier_extra = identifier_extra;
     }
 
     public int getApplianceImage() {
@@ -22,5 +20,17 @@ public class ApplianceModel {
 
     public String getApplianceName() {
         return applianceName;
+    }
+
+    public int getIdentifier_on() {
+        return identifier_on;
+    }
+
+    public int getIdentifier_off() {
+        return identifier_off;
+    }
+
+    public int getIdentifier_extra() {
+        return identifier_extra;
     }
 }

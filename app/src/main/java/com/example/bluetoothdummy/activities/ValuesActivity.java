@@ -1,6 +1,5 @@
 package com.example.bluetoothdummy.activities;
 
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -13,12 +12,9 @@ import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.Editable;
-import android.text.Html;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -35,8 +31,11 @@ import android.widget.Toast;
 
 import com.example.bluetoothdummy.R;
 import com.example.bluetoothdummy.adapters.ValuesRVAdapter;
+import com.example.bluetoothdummy.classes.DecimalFilter;
+import com.example.bluetoothdummy.classes.GlobalVariables;
 import com.example.bluetoothdummy.classes.SingleInstance;
 import com.example.bluetoothdummy.classes.UtilityClass;
+import com.example.bluetoothdummy.models.ApplianceModel;
 import com.example.bluetoothdummy.models.EstimationModel;
 import com.example.bluetoothdummy.models.HeadingUnitModel;
 import com.example.bluetoothdummy.models.ValueModel;
@@ -44,10 +43,11 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.example.bluetoothdummy.classes.GlobalVariables.optionPosition;
 
 public class ValuesActivity extends AppCompatActivity implements View.OnClickListener, View.OnFocusChangeListener {
 
@@ -55,29 +55,31 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private Activity activity;
     private UtilityClass utilityClass;
     // Appliance UI
-    private MaterialButton turnOnBN;
+    private MaterialButton turnOnBN, resetBN;
     private TextView toolbarTitleTV;
     private RecyclerView valueRV;
     private ImageButton backIB;
     private TextInputLayout optionTIL;
     private AutoCompleteTextView optionACTV;
     // Data variables
-    private int optionPosition = -1;
+    private static final int IDENTIFIER_COMBINED_UNITS = 7;
+    private static final int IDENTIFIER_RESET = 11;
     private List<String> optionsList;
     private List<ValueModel> valueModelList;
     private ValueModel[] valueModelsArray;
     private List<EstimationModel> estimationModelList;
     private Thread dataReadingThread;
     private List<HeadingUnitModel> headingUnitModelList;
-    private String applianceName;
+    private ApplianceModel applianceModel;
     private String previousVoltageValue = "", previousCurrentValue  = "", previousPowerValue = "", previousEnergyValue = "",
             previousFrequencyValue = "", previousPfValue = "", previousTimeValue = "";
     private Boolean isVoltageValueGiven, isCurrentValueGiven, isPowerValueGiven, isEnergyValueGiven,
-            isFrequencyValueGiven, isPfValueGiven, isTimeValueGiven;
+            isFrequencyValueGiven, isPfValueGiven, isTimeValueGiven, isDecimalDialog;
     private double actual_unit = -1, total_units_per_day = -1;
     private boolean isDialogCreated = false;
     // Dialog variables
     private AlertDialog enterAmountDialog;
+    private TextView dialog_TitleTV;
     private TextInputLayout dialog_amountTIL;
     private TextInputEditText dialog_amountTIET;
     private ImageButton dialog_closeIB;
@@ -95,7 +97,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void getValuesOnCreate() {
         Bundle bundle = getIntent().getExtras();
         if (bundle != null) {
-            applianceName = bundle.getString("applianceName", null);
+            applianceModel = (ApplianceModel) bundle.getSerializable("applianceModel");
         }
 
         bindUI();
@@ -106,8 +108,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         utilityClass = new UtilityClass(activity);
         // Appliance UI
         turnOnBN = findViewById(R.id.turnOnBN);
+        resetBN = findViewById(R.id.resetBN);
         toolbarTitleTV = findViewById(R.id.toolbarTitleTV);
-        toolbarTitleTV.setText(applianceName);
+        toolbarTitleTV.setText(applianceModel.getApplianceName());
         optionTIL = findViewById(R.id.optionsTIL);
         optionACTV = findViewById(R.id.optionACTV);
         optionACTV.setInputType(InputType.TYPE_NULL);
@@ -116,6 +119,12 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         valueRV.setHasFixedSize(true);
         backIB = findViewById(R.id.backIB);
 
+        if (optionPosition == 0) {
+            turnOnBN.setVisibility(View.VISIBLE);
+            turnOnBN.setText("+");
+            resetBN.setVisibility(View.VISIBLE);
+        }
+
         bindListeners();
     }
 
@@ -123,14 +132,17 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void bindListeners() {
         backIB.setOnClickListener(this);
+        resetBN.setOnClickListener(this);
         turnOnBN.setOnClickListener(this);
         optionACTV.setOnFocusChangeListener(this);
         optionACTV.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 optionPosition = position;
-                if (position == 1) {
-                    showEnterAmountDialog();
+                if (position == 0) {
+                    showAlertDialog("Enter Units", "Units", true, 1);
+                } else if (position == 1) {
+                    showAlertDialog("Enter Amount", "Amount", false, 0);
                 }
             }
         });
@@ -138,12 +150,13 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         setUpOptionDropdownMenu();
     }
 
-    private void showEnterAmountDialog() {
+    private void showAlertDialog(String title, String hint, Boolean isDecimalValue, Integer decimalPlaces) {
+        isDecimalDialog = isDecimalValue;
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);
         View dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_enter_amount, null);
         builder.setView(dialogView);
 
-        bindDialogControls(dialogView);
+        bindDialogControls(dialogView, title, hint, decimalPlaces);
 
         enterAmountDialog = builder.create();
         enterAmountDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -164,11 +177,23 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         enterAmountDialog.show();
     }
 
-    private void bindDialogControls(View view) {
+    private void bindDialogControls(View view, String title, String hint, Integer decimalPlaces) {
+        dialog_TitleTV = view.findViewById(R.id.dialog_TitleTV);
         dialog_amountTIL = view.findViewById(R.id.dialog_amountTIL);
         dialog_amountTIET = view.findViewById(R.id.dialog_amountTIET);
         dialog_closeIB = view.findViewById(R.id.dialog_closeIB);
         dialog_okBN = view.findViewById(R.id.dialog_okBN);
+
+        dialog_TitleTV.setText(title);
+        dialog_amountTIL.setHint(hint);
+        if (isDecimalDialog) {
+            dialog_amountTIET.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            dialog_amountTIET.addTextChangedListener(new DecimalFilter(activity, dialog_amountTIET, decimalPlaces));
+        } else {
+            dialog_amountTIL.setPrefixText("Rs. ");
+            dialog_amountTIET.setInputType(InputType.TYPE_CLASS_NUMBER);
+            setUpDialogTIET_TextWatcher();
+        }
 
         bindDialogListeners();
     }
@@ -176,8 +201,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void bindDialogListeners() {
         dialog_closeIB.setOnClickListener(this);
         dialog_okBN.setOnClickListener(this);
-
-        setUpDialogTIET_TextWatcher();
     }
 
     private void setUpDialogTIET_TextWatcher() {
@@ -189,7 +212,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-//                utilityClass.validateField(dialog_amountTIET, dialog_amountTIL, null);
+                utilityClass.validateField(dialog_amountTIET, dialog_amountTIL, null);
             }
 
             @Override
@@ -201,7 +224,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void setUpOptionDropdownMenu() {
         optionsList = new ArrayList<>();
-        optionsList.add("None");
+        optionsList.add("Combined Units");
         optionsList.add("Unit");
         optionsList.add("Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
@@ -217,7 +240,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         headingUnitModelList.add(new HeadingUnitModel("Power", "W"));
         headingUnitModelList.add(new HeadingUnitModel("Energy", "KWH"));
         headingUnitModelList.add(new HeadingUnitModel("Frequency", "HZ"));
-        headingUnitModelList.add(new HeadingUnitModel("Pf", "pf"));
+        headingUnitModelList.add(new HeadingUnitModel("Pf", "PF"));
         headingUnitModelList.add(new HeadingUnitModel("Time", "HH:MM:SS"));
 
         estimationModelList = new ArrayList<>();
@@ -227,23 +250,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         estimationModelList.add(new EstimationModel(12320, 17.60, 700));
         estimationModelList.add(new EstimationModel(14490, 20.70, 700));
 
-//        dummyData();
         showData();
-    }
-
-    private void dummyData() {
-        valueModelsArray = new ValueModel[7];
-        valueModelsArray[0] = new ValueModel("1", headingUnitModelList.get(0));
-        valueModelsArray[1] = new ValueModel("2", headingUnitModelList.get(1));
-        valueModelsArray[2] = new ValueModel("3", headingUnitModelList.get(2));
-        valueModelsArray[3] = new ValueModel("4", headingUnitModelList.get(3));
-        valueModelsArray[4] = new ValueModel("5", headingUnitModelList.get(4));
-        valueModelsArray[5] = new ValueModel("6", headingUnitModelList.get(5));
-        valueModelsArray[6] = new ValueModel("7", headingUnitModelList.get(6));
-
-        ValuesRVAdapter adapter = new ValuesRVAdapter(valueModelsArray);
-
-        valueRV.setAdapter(adapter);
     }
 
     private void showData() {
@@ -386,10 +393,19 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         } else if (v == dialog_okBN) {
             validateAmount();
         } else if (v == turnOnBN) {
-            turnOnBN.setVisibility(View.GONE);
+            if (isDecimalDialog) {
+                showAlertDialog("Enter Extra Units", "Extra Units", true, 2);
+            } else {
+                turnOnBN.setVisibility(View.GONE);
+                sendData(92);
+                sendData(applianceModel.getIdentifier_on());
+//                sendData(92);
+//                sendData(2);
+                showData();
+            }
+        } else if (v == resetBN) {
             sendData(92);
-            sendData(2);
-            showData();
+            sendData(IDENTIFIER_RESET);
         }
     }
 
@@ -397,37 +413,57 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         String amount = dialog_amountTIET.getText().toString().trim();
         if (utilityClass.checkIsNullOrEmpty(amount)) {
             utilityClass.enableTILError(dialog_amountTIL, "Can not be empty");
-        } else if (amount.equalsIgnoreCase("0")) {
-            utilityClass.enableTILError(dialog_amountTIL, "Amount can not be '0'");
-        } else {
-            int input = Integer.parseInt(amount);
-            for (int i = 0; i < estimationModelList.size(); i++) {
-                if (input <= 579) {
-                    double total_units_per_month = (input / estimationModelList.get(0).getRate());
-                    total_units_per_day = (total_units_per_month / 30);
-                    Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                    Log.e("UNIT", "Actual Units: " + actual_unit);
-                    if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                        showTurnOffDialog();
-                    }
-                    break;
+        } else if (isDecimalDialog) {
+            if (Double.valueOf(amount) == 0) {
+                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
+            } else {
+                if (turnOnBN.getText().toString().equalsIgnoreCase("+")) {
+                    Double value = Double.valueOf(amount) * 100;
+                    sendData(value.intValue());
+                    sendData(applianceModel.getIdentifier_extra());
+                } else {
+                    Double value = Double.valueOf(amount) * 10;
+                    sendData(value.intValue());
+                    sendData(IDENTIFIER_COMBINED_UNITS);
+                    turnOnBN.setVisibility(View.VISIBLE);
+                    turnOnBN.setText("+");
+                    resetBN.setVisibility(View.VISIBLE);
                 }
-                if (input < estimationModelList.get(i).getRupees()) {
-                    int rupees = estimationModelList.get(i - 1).getRupees();
-                    double rate = estimationModelList.get(i).getRate();
-                    int unit = estimationModelList.get(i -1 ).getUnit();
-                    double total_units_per_month = (unit + ((input - rupees) / rate));
-                    total_units_per_day = (total_units_per_month / 30);
-                    Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                    Log.e("UNIT", "Actual Units: " + actual_unit);
-                    if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                        isDialogCreated = true;
-                        showTurnOffDialog();
-                    }
-                    break;
-                }
+                enterAmountDialog.dismiss();
             }
-            enterAmountDialog.dismiss();
+        } else {
+            if (Integer.valueOf(amount) == 0) {
+                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid amount");
+            } else {
+                int input = Integer.parseInt(amount);
+                for (int i = 0; i < estimationModelList.size(); i++) {
+                    if (input <= 579) {
+                        double total_units_per_month = (input / estimationModelList.get(0).getRate());
+                        total_units_per_day = (total_units_per_month / 30);
+                        Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                        Log.e("UNIT", "Actual Units: " + actual_unit);
+                        if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                            showTurnOffDialog();
+                        }
+                        break;
+                    }
+                    if (input < estimationModelList.get(i).getRupees()) {
+                        int rupees = estimationModelList.get(i - 1).getRupees();
+                        double rate = estimationModelList.get(i).getRate();
+                        int unit = estimationModelList.get(i - 1).getUnit();
+                        double total_units_per_month = (unit + ((input - rupees) / rate));
+                        total_units_per_day = (total_units_per_month / 30);
+                        Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                        Log.e("UNIT", "Actual Units: " + actual_unit);
+                        if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                            isDialogCreated = true;
+                            showTurnOffDialog();
+                        }
+                        break;
+                    }
+                }
+                enterAmountDialog.dismiss();
+            }
         }
     }
 
@@ -460,9 +496,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 //                dialog.dismiss();
                 dataReadingThread.interrupt();
                 turnOnBN.setVisibility(View.VISIBLE);
-               sendData(51); // sending value as string bytes
-//                sendData(16); // sending value as int
-                sendData(1); // sending value as int
+                sendData(51);
+                sendData(applianceModel.getIdentifier_off());
             }
         });
         AlertDialog dialog = builder.create();

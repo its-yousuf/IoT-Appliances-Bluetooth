@@ -37,7 +37,6 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
             app:boxBackgroundColor="@color/yellowColorLight"
             app:hintTextColor="@color/white"
-            app:prefixText="Rs. "
             app:prefixTextColor="@color/white"
             android:textColorHint="@color/white"
             app:boxCornerRadiusTopEnd="5pt"
@@ -63,6 +62,7 @@
         android:layout_height="wrap_content"
         android:src="@drawable/ic_close"
         android:tint="@color/yellowColorPrimary"
+        android:elevation="3pt"
         android:background="@drawable/close_background"
         app:layout_anchor="@id/mainRL"
         app:layout_anchorGravity="top|left"/>
@@ -74,8 +74,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20pt"
         android:text="OK"
-        app:cornerRadius="5pt"
-        android:background="@color/yellowColorPrimary"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        app:cornerRadius="10pt"
+        app:elevation="3pt"
+        android:elevation="3pt"
+        android:textColor="@color/white"
+        app:backgroundTint="@color/yellowColorLight"
         app:layout_anchor="@id/mainRL"
         app:layout_anchorGravity="bottom|center_horizontal"/>
 

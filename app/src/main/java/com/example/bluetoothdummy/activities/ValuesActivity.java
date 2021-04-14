@@ -276,9 +276,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                 }
                                 final String strInput = new String(buffer, 0, i);
                                 String[] entries = strInput.split(";");
-                                for (int j = 0; j < entries.length; j++) {
-                                    String[] values = entries[j].split(",");
-                                    Log.e(TAG, "Entry: " + entries[j]);
+//                                for (int j = 0; j < entries.length; j++) {
+                                    String[] values = entries[applianceModel.getId()].split(",");
+                                    Log.e(TAG, "Entry: " + entries[applianceModel.getId()]);
                                     valueModelList = new ArrayList<>();
                                     valueModelsArray = new ValueModel[7];
                                     isVoltageValueGiven = false;
@@ -368,7 +368,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                             }
                                         }
                                     });
-                                }
+//                                }
                             }
                             Thread.sleep(500);
                         }

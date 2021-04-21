@@ -129,6 +129,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         backIB = findViewById(R.id.backIB);
 
         optionPosition = utilityClass.getOptionPosition();
+        Log.e(TAG, "Option Position: " + optionPosition);
 
         if (optionPosition != -1) {
             resetBN.setVisibility(View.VISIBLE);
@@ -259,10 +260,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         alarmStartTime.set(Calendar.SECOND, 0);
         if (now.after(alarmStartTime)) {
             alarmStartTime.add(Calendar.DATE, 1);
-            Log.i(TAG,"Adding a day");
+            Log.e(TAG,"Adding a day");
         }
         alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
         Toast.makeText(activity, "Peek time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
+        utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
         commonBN.setText(R.string.text_list);
         commonBN.setVisibility(View.VISIBLE);
         resetBN.setVisibility(View.VISIBLE);
@@ -318,7 +320,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
-        optionACTV.setListSelection(optionPosition);
 
         setUpLists();
     }
@@ -341,6 +342,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         estimationModelList.add(new EstimationModel(14490, 20.70, 700));
 
         showData();
+
+//        if (optionPosition != -1) {
+//            optionACTV.setListSelection(optionPosition);
+//        }
     }
 
     private void showData() {
@@ -588,6 +593,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
         optionACTV.clearListSelection();
         resetBN.setVisibility(View.GONE);
+        commonBN.setVisibility(View.GONE);
     }
 
     private void timePickerMethod(String title) {

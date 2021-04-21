@@ -5,6 +5,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
@@ -25,9 +27,13 @@ import android.widget.Toast;
 
 import com.example.bluetoothdummy.R;
 import com.example.bluetoothdummy.adapters.BluetoothRVAdpater;
+import com.example.bluetoothdummy.classes.PeekTimeService;
 import com.example.bluetoothdummy.models.BluetoothDeviceModel;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -43,19 +49,12 @@ public class BluetoothActivity extends AppCompatActivity implements View.OnClick
     // Bluetooth variables
     private BluetoothAdapter mBTAdapter;
     private static final int BT_ENABLE_REQUEST = 10; // This is the code we use for BT Enable
-    private static final int SETTINGS = 20;
-    private UUID mDeviceUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-    private int mBufferSize = 50000; //Default
-    public static final String DEVICE_EXTRA = "com.example.anysensormonitoring.SOCKET";
-    public static final String DEVICE_UUID = "com.example.anysensormonitoring.uuid";
-    public static final String BUFFER_SIZE = "com.example.anysensormonitoring.buffersize";
-    private List<BluetoothDeviceModel> bluetoothDeviceList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bluetooth);
-
+        
         bindUI();
     }
 

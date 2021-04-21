@@ -59,9 +59,9 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
 
     private void setUpApplianceList() {
         applianceModelList = new ArrayList<>();
-        applianceModelList.add(new ApplianceModel(0, R.drawable.ic_bulb, "Bulb", 2, 1, 8));
-        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 9));
-        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_lamp, "Lamp", 6, 5, 12));
+        applianceModelList.add(new ApplianceModel(0, R.drawable.ic_bulb, "Bulb", 2, 1, 8, 13, 14));
+        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 9, 15, 16));
+        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_lamp, "Lamp", 6, 5, 12, 17, 18));
 //        applianceModelList.add(new ApplianceModel(R.drawable.ic_refrigerator, "Refrigerator"));
 //        applianceModelList.add(new ApplianceModel(R.drawable.ic_television, "Television"));
 

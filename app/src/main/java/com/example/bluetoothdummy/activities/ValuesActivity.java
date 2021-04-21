@@ -8,7 +8,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -32,7 +35,7 @@ import android.widget.Toast;
 import com.example.bluetoothdummy.R;
 import com.example.bluetoothdummy.adapters.ValuesRVAdapter;
 import com.example.bluetoothdummy.classes.DecimalFilter;
-import com.example.bluetoothdummy.classes.GlobalVariables;
+import com.example.bluetoothdummy.classes.PeekTimeService;
 import com.example.bluetoothdummy.classes.SingleInstance;
 import com.example.bluetoothdummy.classes.UtilityClass;
 import com.example.bluetoothdummy.models.ApplianceModel;
@@ -42,9 +45,12 @@ import com.example.bluetoothdummy.models.ValueModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import static com.example.bluetoothdummy.classes.GlobalVariables.optionPosition;
@@ -55,7 +61,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private Activity activity;
     private UtilityClass utilityClass;
     // Appliance UI
-    private MaterialButton turnOnBN, resetBN;
+    private MaterialButton commonBN, resetBN;
     private TextView toolbarTitleTV;
     private RecyclerView valueRV;
     private ImageButton backIB;
@@ -77,14 +83,17 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             isFrequencyValueGiven, isPfValueGiven, isTimeValueGiven, isDecimalDialog;
     private double actual_unit = -1, total_units_per_day = -1;
     private boolean isDialogCreated = false;
+    private int start_hour = -1, end_hour = -1;
+    // Service variables
+    private PendingIntent pendingIntent;
+    private AlarmManager alarmManager;
     // Dialog variables
-    private AlertDialog enterAmountDialog;
+    private AlertDialog amountDialog, timeDialog;
     private TextView dialog_TitleTV;
     private TextInputLayout dialog_amountTIL;
     private TextInputEditText dialog_amountTIET;
-    private ImageButton dialog_closeIB;
-    private MaterialButton dialog_okBN;
-
+    private ImageButton dialog_closeIB, timeDialog_closeIB;
+    private MaterialButton dialog_okBN, timeDialog_okBN, timeDialog_startBN, timeDialog_endBN;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,7 +116,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         activity = this;
         utilityClass = new UtilityClass(activity);
         // Appliance UI
-        turnOnBN = findViewById(R.id.turnOnBN);
+        commonBN = findViewById(R.id.turnOnBN);
         resetBN = findViewById(R.id.resetBN);
         toolbarTitleTV = findViewById(R.id.toolbarTitleTV);
         toolbarTitleTV.setText(applianceModel.getApplianceName());
@@ -119,10 +128,24 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         valueRV.setHasFixedSize(true);
         backIB = findViewById(R.id.backIB);
 
-        if (optionPosition == 0) {
-            turnOnBN.setVisibility(View.VISIBLE);
-            turnOnBN.setText("+");
+        optionPosition = utilityClass.getOptionPosition();
+
+        if (optionPosition != -1) {
             resetBN.setVisibility(View.VISIBLE);
+        }
+
+        if (optionPosition == 0) {
+            commonBN.setText(R.string.text_add);
+            commonBN.setVisibility(View.VISIBLE);
+        } else if (optionPosition == 1) {
+            String value = utilityClass.getValueFromSharedPreference(applianceModel.getApplianceName());
+            if (value != null && value.equalsIgnoreCase("off")) {
+                commonBN.setText(R.string.text_turn_on);
+                commonBN.setVisibility(View.VISIBLE);
+            }
+        } else if (optionPosition == 2) {
+            commonBN.setText(R.string.text_list);
+            commonBN.setVisibility(View.VISIBLE);
         }
 
         bindListeners();
@@ -133,7 +156,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void bindListeners() {
         backIB.setOnClickListener(this);
         resetBN.setOnClickListener(this);
-        turnOnBN.setOnClickListener(this);
+        commonBN.setOnClickListener(this);
         optionACTV.setOnFocusChangeListener(this);
         optionACTV.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -143,6 +166,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     showAlertDialog("Enter Units", "Units", true, 1);
                 } else if (position == 1) {
                     showAlertDialog("Enter Amount", "Amount", false, 0);
+                } else if (position == 2) {
+                    createService();
+                } else if (position == 3) {
+                    showTimeDialog();
                 }
             }
         });
@@ -158,23 +185,22 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
         bindDialogControls(dialogView, title, hint, decimalPlaces);
 
-        enterAmountDialog = builder.create();
-        enterAmountDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        enterAmountDialog.setCanceledOnTouchOutside(false);
-        enterAmountDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        enterAmountDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
+        amountDialog = builder.create();
+        amountDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        amountDialog.setCanceledOnTouchOutside(false);
+        amountDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        amountDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
             @Override
             public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
                 if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    optionACTV.clearFocus();
-                    optionACTV.getText().clear();
-                    enterAmountDialog.dismiss();
+                    setDropDownSelection();
+                    amountDialog.dismiss();
                     return true;
                 }
                 return false;
             }
         });
-        enterAmountDialog.show();
+        amountDialog.show();
     }
 
     private void bindDialogControls(View view, String title, String hint, Integer decimalPlaces) {
@@ -187,7 +213,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         dialog_TitleTV.setText(title);
         dialog_amountTIL.setHint(hint);
         if (isDecimalDialog) {
-            dialog_amountTIET.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            dialog_amountTIET.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             dialog_amountTIET.addTextChangedListener(new DecimalFilter(activity, dialog_amountTIET, decimalPlaces));
         } else {
             dialog_amountTIL.setPrefixText("Rs. ");
@@ -222,13 +248,77 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         });
     }
 
+    private void createService() {
+        Intent intent = new Intent(this, PeekTimeService.class);
+        pendingIntent = PendingIntent.getBroadcast(this, 0, intent, 0);
+        alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+        Calendar alarmStartTime = Calendar.getInstance();
+        Calendar now = Calendar.getInstance();
+        alarmStartTime.set(Calendar.HOUR_OF_DAY, 18);
+        alarmStartTime.set(Calendar.MINUTE, 00);
+        alarmStartTime.set(Calendar.SECOND, 0);
+        if (now.after(alarmStartTime)) {
+            alarmStartTime.add(Calendar.DATE, 1);
+            Log.i(TAG,"Adding a day");
+        }
+        alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
+        Toast.makeText(activity, "Peek time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
+        commonBN.setText(R.string.text_list);
+        commonBN.setVisibility(View.VISIBLE);
+        resetBN.setVisibility(View.VISIBLE);
+    }
+
+    private void showTimeDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        View dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_enter_time, null);
+        builder.setView(dialogView);
+
+        bindTimeDialogControls(dialogView);
+
+        timeDialog = builder.create();
+        timeDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        timeDialog.setCanceledOnTouchOutside(false);
+        timeDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        timeDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    optionPosition = utilityClass.getOptionPosition();
+                    setDropDownSelection();
+                    timeDialog.dismiss();
+                    return true;
+                }
+                return false;
+            }
+        });
+        timeDialog.show();
+    }
+
+    private void bindTimeDialogControls(View view) {
+        timeDialog_closeIB = view.findViewById(R.id.dialog_closeIB);
+        timeDialog_okBN = view.findViewById(R.id.dialog_okBN);
+        timeDialog_startBN = view.findViewById(R.id.dialog_startTimeBN);
+        timeDialog_endBN = view.findViewById(R.id.dialog_endTimeBN);
+
+        bindTimeDialogListeners();
+    }
+
+    private void bindTimeDialogListeners() {
+        timeDialog_closeIB.setOnClickListener(this);
+        timeDialog_okBN.setOnClickListener(this);
+        timeDialog_startBN.setOnClickListener(this);
+        timeDialog_endBN.setOnClickListener(this);
+    }
+
     private void setUpOptionDropdownMenu() {
         optionsList = new ArrayList<>();
         optionsList.add("Combined Units");
         optionsList.add("Unit");
-        optionsList.add("Time");
+        optionsList.add("Peek Time");
+        optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
+        optionACTV.setListSelection(optionPosition);
 
         setUpLists();
     }
@@ -387,29 +477,27 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         if (v == backIB) {
             onBackPressed();
         } else if (v == dialog_closeIB) {
-            optionACTV.clearFocus();
-            optionACTV.getText().clear();
-            enterAmountDialog.dismiss();
+            setDropDownSelection();
+            amountDialog.dismiss();
         } else if (v == dialog_okBN) {
-            validateAmount();
-        } else if (v == turnOnBN) {
-            if (isDecimalDialog) {
-                showAlertDialog("Enter Extra Units", "Extra Units", true, 2);
-            } else {
-                turnOnBN.setVisibility(View.GONE);
-                sendData(92);
-                sendData(applianceModel.getIdentifier_on());
-//                sendData(92);
-//                sendData(2);
-                showData();
-            }
+            validateAmountMethod();
+        } else if (v == commonBN) {
+            turnOnMethod();
         } else if (v == resetBN) {
-            sendData(92);
-            sendData(IDENTIFIER_RESET);
+            resetMethod();
+        } else if (v == timeDialog_closeIB) {
+            setDropDownSelection();
+            timeDialog.dismiss();
+        } else if (v == timeDialog_startBN) {
+            timePickerMethod("Select Start Time");
+        } else if (v == timeDialog_endBN) {
+            timePickerMethod("Select End Time");
+        } else if (v == timeDialog_okBN) {
+            validateTimeMethod();
         }
     }
 
-    private void validateAmount() {
+    private void validateAmountMethod() {
         String amount = dialog_amountTIET.getText().toString().trim();
         if (utilityClass.checkIsNullOrEmpty(amount)) {
             utilityClass.enableTILError(dialog_amountTIL, "Can not be empty");
@@ -417,7 +505,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             if (Double.valueOf(amount) == 0) {
                 utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
             } else {
-                if (turnOnBN.getText().toString().equalsIgnoreCase("+")) {
+                utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+                if (pendingIntent != null) {
+                    alarmManager.cancel(pendingIntent);
+                }
+                if (commonBN.getText().toString().equalsIgnoreCase(getString(R.string.text_add))) {
                     Double value = Double.valueOf(amount) * 100;
                     sendData(value.intValue());
                     sendData(applianceModel.getIdentifier_extra());
@@ -425,16 +517,20 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     Double value = Double.valueOf(amount) * 10;
                     sendData(value.intValue());
                     sendData(IDENTIFIER_COMBINED_UNITS);
-                    turnOnBN.setVisibility(View.VISIBLE);
-                    turnOnBN.setText("+");
-                    resetBN.setVisibility(View.VISIBLE);
+                    commonBN.setText(R.string.text_add);
+                    commonBN.setVisibility(View.VISIBLE);
                 }
-                enterAmountDialog.dismiss();
+                resetBN.setVisibility(View.VISIBLE);
+                amountDialog.dismiss();
             }
         } else {
             if (Integer.valueOf(amount) == 0) {
                 utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid amount");
             } else {
+                utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+                if (pendingIntent != null) {
+                    alarmManager.cancel(pendingIntent);
+                }
                 int input = Integer.parseInt(amount);
                 for (int i = 0; i < estimationModelList.size(); i++) {
                     if (input <= 579) {
@@ -446,8 +542,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                             showTurnOffDialog();
                         }
                         break;
-                    }
-                    if (input < estimationModelList.get(i).getRupees()) {
+                    } else if (input < estimationModelList.get(i).getRupees()) {
                         int rupees = estimationModelList.get(i - 1).getRupees();
                         double rate = estimationModelList.get(i).getRate();
                         int unit = estimationModelList.get(i - 1).getUnit();
@@ -462,9 +557,90 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                         break;
                     }
                 }
-                enterAmountDialog.dismiss();
+                resetBN.setVisibility(View.VISIBLE);
+                amountDialog.dismiss();
             }
         }
+    }
+
+    private void turnOnMethod() {
+        String buttonText = commonBN.getText().toString();
+//        if (isDecimalDialog) {
+        if (buttonText.equalsIgnoreCase(getString(R.string.text_add))) {
+            showAlertDialog("Enter Extra Units", "Extra Units", true, 2);
+        } else if (buttonText.equalsIgnoreCase(getString(R.string.text_turn_on))) {
+            commonBN.setVisibility(View.GONE);
+            sendData(92);
+            sendData(applianceModel.getIdentifier_on());
+//                sendData(92);
+//                sendData(2);
+            showData();
+            utilityClass.putValueInSharedPreference(applianceModel.getApplianceName(), null);
+        } else if (buttonText.equalsIgnoreCase(getString(R.string.text_list))) {
+
+        }
+    }
+
+    private void resetMethod() {
+        sendData(92);
+        sendData(IDENTIFIER_RESET);
+        optionPosition = -1;
+        utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+        optionACTV.clearListSelection();
+        resetBN.setVisibility(View.GONE);
+    }
+
+    private void timePickerMethod(String title) {
+        MaterialTimePicker materialTimePicker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setTitleText(title)
+                .build();
+        materialTimePicker.show(getSupportFragmentManager(), "Time Picker");
+        materialTimePicker.addOnPositiveButtonClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (title.equalsIgnoreCase("Select Start Time")) {
+                    start_hour = materialTimePicker.getHour();
+                    timeDialog_startBN.setText("start time : " + start_hour);
+                } else if (title.equalsIgnoreCase("Select End Time")) {
+                    end_hour = materialTimePicker.getHour();
+                    timeDialog_endBN.setText("end time : " + end_hour);
+                }
+            }
+        });
+    }
+
+    private void validateTimeMethod() {
+        if (timeDialog_startBN.getText().toString().equalsIgnoreCase("Start time")) {
+            Toast.makeText(activity, "Choose start time.", Toast.LENGTH_SHORT).show();
+        } else if (timeDialog_endBN.getText().toString().equalsIgnoreCase("End time")) {
+            Toast.makeText(activity, "Choose end time.", Toast.LENGTH_SHORT).show();
+        } else {
+            utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent);
+            }
+            sendData(start_hour);
+            sendData(applianceModel.getIdentifier_startTime());
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+                Log.e(TAG, "validateTimeMethod: Exception: " + e);
+                timeDialog.dismiss();
+            }
+            sendData(end_hour);
+            sendData(applianceModel.getIdentifier_endTime());
+            resetBN.setVisibility(View.VISIBLE);
+            timeDialog.dismiss();
+        }
+    }
+
+    private void setDropDownSelection() {
+        optionPosition = utilityClass.getOptionPosition();
+        if (optionPosition == -1)
+            optionACTV.clearListSelection();
+        else
+            optionACTV.setListSelection(optionPosition);
     }
 
     @SuppressLint("NewApi")
@@ -495,9 +671,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             public void onClick(DialogInterface dialog, int which) {
 //                dialog.dismiss();
                 dataReadingThread.interrupt();
-                turnOnBN.setVisibility(View.VISIBLE);
+                commonBN.setText(R.string.text_turn_on);
+                commonBN.setVisibility(View.VISIBLE);
                 sendData(51);
                 sendData(applianceModel.getIdentifier_off());
+                utilityClass.putValueInSharedPreference(applianceModel.getApplianceName(), "off");
             }
         });
         AlertDialog dialog = builder.create();

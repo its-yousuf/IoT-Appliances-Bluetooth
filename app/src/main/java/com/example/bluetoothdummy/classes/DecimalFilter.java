@@ -38,7 +38,7 @@ public class DecimalFilter implements TextWatcher {
                         input.setFilters(fArray);
                     }
                     if (count > decimalPlaces) {
-                        String msg = "Only " + decimalPlaces + (decimalPlaces == 1 ? "place" : "places") + " allowed.";
+                        String msg = "Only " + decimalPlaces + (decimalPlaces == 1 ? " place" : " places") + " allowed.";
                         Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show();
                     }
                     return false;
@@ -52,7 +52,7 @@ public class DecimalFilter implements TextWatcher {
             }
 
             if (count >= 0) {
-                if (count == 2) {
+                if (count == decimalPlaces) {
                     InputFilter[] fArray = new InputFilter[1];
                     fArray[0] = new InputFilter.LengthFilter(s.length());
                     input.setFilters(fArray); // sets edittext's maxLength to number of digits now entered.

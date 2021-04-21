@@ -36,6 +36,31 @@ public class UtilityClass {
         this.activity = activity;
     }
 
+    public void putValueInSharedPreference(String key, String value) {
+        SharedPreferences.Editor editor = activity.getSharedPreferences("userDetails", MODE_PRIVATE).edit();
+        editor.putString(key, value);
+        editor.apply();
+        editor.commit();
+    }
+
+    public String getValueFromSharedPreference(String key) {
+        SharedPreferences sharedPreferences = activity.getSharedPreferences("userDetails", MODE_PRIVATE);
+        return sharedPreferences.getString(key, null);
+    }
+
+    public void clearSharedPreference() {
+        SharedPreferences.Editor editor = activity.getSharedPreferences("userDetails", MODE_PRIVATE).edit();
+        editor.clear().apply();
+    }
+
+    public int getOptionPosition() {
+        String optionPosition = getValueFromSharedPreference("optionPosition");
+        if (optionPosition != null)
+            return Integer.valueOf(optionPosition);
+        else
+            return -1;
+    }
+
     public void enableTILError(TextInputLayout view, String errorMsg){
         view.setErrorEnabled(true);
         view.setError(errorMsg);

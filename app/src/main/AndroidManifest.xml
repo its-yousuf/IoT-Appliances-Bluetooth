@@ -12,6 +12,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BluetoothDummy">
+
+        <receiver android:name=".classes.PeekTimeService"/>
+
         <activity android:name=".activities.ValuesActivity">
 
         </activity>

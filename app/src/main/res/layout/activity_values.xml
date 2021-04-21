@@ -21,9 +21,8 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_toRightOf="@id/backIB"
-            android:layout_marginLeft="2pt"
             android:layout_marginRight="2pt"
-            android:layout_toLeftOf="@id/resetBN"
+            android:layout_toLeftOf="@id/turnOnBN"
             android:maxLines="1"
             android:autoSizeTextType="uniform"
             android:gravity="center"
@@ -48,27 +47,27 @@
             android:id="@+id/turnOnBN"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentRight="true"
+            android:layout_toLeftOf="@id/resetBN"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             app:backgroundTint="@color/white"
             android:layout_marginRight="2pt"
-            android:layout_centerInParent="true"
+            android:layout_centerVertical="true"
             android:minWidth="0dp"
             android:text="On"
-            android:visibility="gone"/>
+            android:visibility="visible"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/resetBN"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_toLeftOf="@id/turnOnBN"
+            android:layout_alignParentRight="true"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             app:backgroundTint="@color/white"
             android:layout_marginRight="2pt"
-            android:layout_centerInParent="true"
+            android:layout_centerVertical="true"
             android:minWidth="0dp"
             android:text="Reset"
-            android:visibility="gone"/>
+            android:visibility="visible"/>
     </RelativeLayout>
 
 

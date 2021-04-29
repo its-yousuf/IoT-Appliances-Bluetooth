@@ -17,6 +17,7 @@
             android:background="@drawable/round_image_view_2"
             android:elevation="4pt"
             android:scaleType="fitXY"
+            android:padding="7pt"
             android:layout_margin="3pt"/>
 
         <RelativeLayout
@@ -38,6 +39,7 @@
                 android:layout_alignParentBottom="true"
                 android:layout_alignParentRight="true"
                 android:layout_margin="5pt"
+                app:buttonTint="@color/yellowColorDark"
                 android:layout_height="wrap_content"/>
 
         </RelativeLayout>

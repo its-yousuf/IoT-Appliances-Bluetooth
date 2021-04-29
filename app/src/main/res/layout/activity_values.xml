@@ -54,7 +54,7 @@
             android:layout_centerVertical="true"
             android:minWidth="0dp"
             android:text="On"
-            android:visibility="visible"/>
+            android:visibility="gone"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/resetBN"
@@ -67,7 +67,7 @@
             android:layout_centerVertical="true"
             android:minWidth="0dp"
             android:text="Reset"
-            android:visibility="visible"/>
+            android:visibility="gone"/>
     </RelativeLayout>
 
 

@@ -456,9 +456,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                 }
                                 final String strInput = new String(buffer, 0, i);
                                 String[] entries = strInput.split(";");
-//                                for (int j = 0; j < entries.length; j++) {
-                                    String[] values = entries[applianceModel.getId()].split(",");
-                                    Log.e(TAG, "Entry: " + entries[applianceModel.getId()]);
+//                                for (int j = 0; j < entries.length-1; j++) {
+                                    String[] values = entries[applianceModel.getId()-1].split(",");
+                                    Log.e(TAG, "Entry: " + entries[applianceModel.getId()-1]);
                                     valueModelList = new ArrayList<>();
                                     valueModelsArray = new ValueModel[7];
                                     isVoltageValueGiven = false;
@@ -605,6 +605,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             Toast.makeText(activity, "Please select at least 2 devices.", Toast.LENGTH_SHORT).show();
         } else {
             showAlertDialog("Enter Units", "Units", true, 1);
+            applianceDialog.dismiss();
         }
     }
 
@@ -691,6 +692,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     }
                 }
                 resetBN.setVisibility(View.VISIBLE);
+                commonBN.setVisibility(View.GONE);
                 amountDialog.dismiss();
             }
         }

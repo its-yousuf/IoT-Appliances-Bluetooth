@@ -28,12 +28,14 @@
             style="@style/TextAppearance.AppCompat.Headline"
             android:textColor="@color/yellowColorPrimary"/>
 
-        <RelativeLayout
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dialog_applianceRV"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@id/dialog_TitleTV"
             android:layout_marginBottom="10pt"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="3"
             tools:listitem="@layout/item_appliance_check" />
 
     </RelativeLayout>

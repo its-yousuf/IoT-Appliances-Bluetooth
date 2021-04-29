@@ -33,6 +33,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.bluetoothdummy.R;
+import com.example.bluetoothdummy.adapters.ApplianceCheckRVAdapter;
 import com.example.bluetoothdummy.adapters.ValuesRVAdapter;
 import com.example.bluetoothdummy.classes.DecimalFilter;
 import com.example.bluetoothdummy.classes.PeekTimeService;
@@ -43,6 +44,7 @@ import com.example.bluetoothdummy.models.EstimationModel;
 import com.example.bluetoothdummy.models.HeadingUnitModel;
 import com.example.bluetoothdummy.models.ValueModel;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
@@ -68,8 +70,12 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private TextInputLayout optionTIL;
     private AutoCompleteTextView optionACTV;
     // Data variables
-    private static final int IDENTIFIER_COMBINED_UNITS = 7;
-    private static final int IDENTIFIER_RESET = 11;
+    private static final int IDENTIFIER_COMBINED_UNITS_1_2_3 = 21;
+    private static final int IDENTIFIER_COMBINED_UNITS_1_2 = 22;
+    private static final int IDENTIFIER_COMBINED_UNITS_1_3 = 23;
+    private static final int IDENTIFIER_COMBINED_UNITS_2_3 = 24;
+    private static final int IDENTIFIER_RESET = 111;
+    private List<Integer> id_List;
     private List<String> optionsList;
     private List<ValueModel> valueModelList;
     private ValueModel[] valueModelsArray;
@@ -88,12 +94,13 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private PendingIntent pendingIntent;
     private AlarmManager alarmManager;
     // Dialog variables
-    private AlertDialog amountDialog, timeDialog;
+    private AlertDialog amountDialog, timeDialog, applianceDialog;
     private TextView dialog_TitleTV;
     private TextInputLayout dialog_amountTIL;
     private TextInputEditText dialog_amountTIET;
-    private ImageButton dialog_closeIB, timeDialog_closeIB;
-    private MaterialButton dialog_okBN, timeDialog_okBN, timeDialog_startBN, timeDialog_endBN;
+    private ImageButton dialog_closeIB, timeDialog_closeIB, applianceDialog_closeIB;
+    private MaterialButton dialog_okBN, timeDialog_okBN, timeDialog_startBN, timeDialog_endBN, applianceDialog_okBN;
+    private RecyclerView applianceDialog_applianceRV;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -128,7 +135,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         valueRV.setHasFixedSize(true);
         backIB = findViewById(R.id.backIB);
 
-        optionPosition = utilityClass.getOptionPosition();
+        optionPosition = utilityClass.getOptionPosition(applianceModel.getId());
         Log.e(TAG, "Option Position: " + optionPosition);
 
         if (optionPosition != -1) {
@@ -162,20 +169,101 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionACTV.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                optionPosition = position;
-                if (position == 0) {
-                    showAlertDialog("Enter Units", "Units", true, 1);
-                } else if (position == 1) {
-                    showAlertDialog("Enter Amount", "Amount", false, 0);
-                } else if (position == 2) {
-                    createService();
-                } else if (position == 3) {
-                    showTimeDialog();
+                if (optionPosition == -1) {
+                    methodOptionSelection(position);
+                } else {
+                    showConfirmationDialog(position);
                 }
+
             }
         });
 
         setUpOptionDropdownMenu();
+    }
+
+    private void methodOptionSelection(int position) {
+        optionPosition = position;
+        if (position == 0) {
+            showCheckApplianceDialog();
+        } else if (position == 1) {
+            showAlertDialog("Enter Amount", "Amount", false, 0);
+        } else if (position == 2) {
+            createService();
+        } else if (position == 3) {
+            showTimeDialog();
+        }
+    }
+
+    private void showConfirmationDialog(int position) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        builder.setTitle("CONFIRMATION");
+        builder.setMessage("Are you sure you want to choose '" + optionsList.get(position) + "' option?");
+        builder.setPositiveButton("Yes", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                methodOptionSelection(position);
+                dialog.dismiss();
+            }
+        });
+        builder.setNegativeButton("No", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+    }
+
+
+    private void showCheckApplianceDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        View dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_appliances_check, null);
+        builder.setView(dialogView);
+
+        bindApplianceDialogControls(dialogView);
+
+        applianceDialog = builder.create();
+        applianceDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        applianceDialog.setCanceledOnTouchOutside(false);
+        applianceDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        applianceDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    setDropDownSelection();
+                    applianceDialog.dismiss();
+                    return true;
+                }
+                return false;
+            }
+        });
+        applianceDialog.show();
+    }
+
+    private void bindApplianceDialogControls(View view) {
+        applianceDialog_closeIB = view.findViewById(R.id.dialog_closeIB);
+        applianceDialog_okBN = view.findViewById(R.id.dialog_okBN);
+        applianceDialog_applianceRV = view.findViewById(R.id.dialog_applianceRV);
+        applianceDialog_applianceRV.setHasFixedSize(true);
+        applianceDialog_applianceRV.setLayoutManager(new LinearLayoutManager(this));
+
+        List<ApplianceModel> applianceModelList = new ArrayList<>();
+        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Bulb", 2, 1, 25, 41, 42));
+        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 26, 43, 44));
+        applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Lamp", 6, 5, 27, 45, 46));
+
+        ApplianceCheckRVAdapter adapter = new ApplianceCheckRVAdapter(applianceModelList);
+        applianceDialog_applianceRV.setAdapter(adapter);
+
+        bindApplianceDialogListeners();
+    }
+
+    private void bindApplianceDialogListeners() {
+        applianceDialog_closeIB.setOnClickListener(this);
+        applianceDialog_okBN.setOnClickListener(this);
     }
 
     private void showAlertDialog(String title, String hint, Boolean isDecimalValue, Integer decimalPlaces) {
@@ -264,7 +352,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         }
         alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
         Toast.makeText(activity, "Peek time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
-        utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+        checkForCombinedUnitOption();
         commonBN.setText(R.string.text_list);
         commonBN.setVisibility(View.VISIBLE);
         resetBN.setVisibility(View.VISIBLE);
@@ -285,7 +373,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             @Override
             public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
                 if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    optionPosition = utilityClass.getOptionPosition();
                     setDropDownSelection();
                     timeDialog.dismiss();
                     return true;
@@ -320,7 +407,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
-
+        if (optionPosition != -1) {
+            optionACTV.setText(optionsList.get(optionPosition), false);
+        }
         setUpLists();
     }
 
@@ -342,10 +431,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         estimationModelList.add(new EstimationModel(14490, 20.70, 700));
 
         showData();
-
-//        if (optionPosition != -1) {
-//            optionACTV.setListSelection(optionPosition);
-//        }
     }
 
     private void showData() {
@@ -481,24 +566,45 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     public void onClick(View v) {
         if (v == backIB) {
             onBackPressed();
-        } else if (v == dialog_closeIB) {
+        } else if (applianceDialog_closeIB != null && v == applianceDialog_closeIB) {
+            setDropDownSelection();
+            applianceDialog.dismiss();
+        } else if (applianceDialog_okBN != null && v == applianceDialog_okBN) {
+            getSelectedApplianceMethod();
+        } else if (dialog_closeIB != null && v == dialog_closeIB) {
             setDropDownSelection();
             amountDialog.dismiss();
-        } else if (v == dialog_okBN) {
+        } else if (dialog_okBN != null && v == dialog_okBN) {
             validateAmountMethod();
         } else if (v == commonBN) {
             turnOnMethod();
         } else if (v == resetBN) {
             resetMethod();
-        } else if (v == timeDialog_closeIB) {
+        } else if (timeDialog_closeIB != null && v == timeDialog_closeIB) {
             setDropDownSelection();
             timeDialog.dismiss();
-        } else if (v == timeDialog_startBN) {
+        } else if (timeDialog_startBN != null && v == timeDialog_startBN) {
             timePickerMethod("Select Start Time");
-        } else if (v == timeDialog_endBN) {
+        } else if (timeDialog_endBN != null && v == timeDialog_endBN) {
             timePickerMethod("Select End Time");
-        } else if (v == timeDialog_okBN) {
+        } else if (timeDialog_okBN != null && v == timeDialog_okBN) {
             validateTimeMethod();
+        }
+    }
+
+    private void getSelectedApplianceMethod() {
+        id_List = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            View viewHolder = applianceDialog_applianceRV.findViewHolderForAdapterPosition(i).itemView;
+            MaterialCheckBox applianceCB = viewHolder.findViewById(R.id.applianceCB);
+            if (applianceCB.isChecked()) {
+                id_List.add(i+1);
+            }
+        }
+        if (id_List.size() < 1) {
+            Toast.makeText(activity, "Please select at least 2 devices.", Toast.LENGTH_SHORT).show();
+        } else {
+            showAlertDialog("Enter Units", "Units", true, 1);
         }
     }
 
@@ -510,7 +616,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             if (Double.valueOf(amount) == 0) {
                 utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
             } else {
-                utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
                 if (pendingIntent != null) {
                     alarmManager.cancel(pendingIntent);
                 }
@@ -521,7 +626,30 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                 } else {
                     Double value = Double.valueOf(amount) * 10;
                     sendData(value.intValue());
-                    sendData(IDENTIFIER_COMBINED_UNITS);
+                    if (id_List.size() == 3) {
+                        sendData(IDENTIFIER_COMBINED_UNITS_1_2_3);
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+                        utilityClass.putValueInSharedPreference("combinedDevices", "1,2,3");
+                    } else if (id_List.get(0) == 1) {
+                        if (id_List.get(1) == 2) {
+                            sendData(IDENTIFIER_COMBINED_UNITS_1_2);
+                            utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+                            utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+                            utilityClass.putValueInSharedPreference("combinedDevices", "1,2");
+                        } else if (id_List.get(1) == 3) {
+                            sendData(IDENTIFIER_COMBINED_UNITS_1_3);
+                            utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+                            utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+                            utilityClass.putValueInSharedPreference("combinedDevices", "1,3");
+                        }
+                    } else if (id_List.get(0) == 2) {
+                        sendData(IDENTIFIER_COMBINED_UNITS_2_3);
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+                        utilityClass.putValueInSharedPreference("combinedDevices", "2,3");
+                    }
                     commonBN.setText(R.string.text_add);
                     commonBN.setVisibility(View.VISIBLE);
                 }
@@ -532,7 +660,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             if (Integer.valueOf(amount) == 0) {
                 utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid amount");
             } else {
-                utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+                checkForCombinedUnitOption();
                 if (pendingIntent != null) {
                     alarmManager.cancel(pendingIntent);
                 }
@@ -568,6 +696,22 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         }
     }
 
+    private void checkForCombinedUnitOption() {
+        utilityClass.putValueInSharedPreference("optionPositionDevice_" + applianceModel.getId(), String.valueOf(optionPosition));
+        String combinedDevices = utilityClass.getValueFromSharedPreference("combinedDevices");
+        if (combinedDevices != null) {
+            if (applianceModel.getId() < 4) {
+                String[] arr = combinedDevices.split(",");
+                for (int i = 0; i < arr.length; i++) {
+                    if (Integer.valueOf(arr[i]) != applianceModel.getId()) {
+                        utilityClass.putValueInSharedPreference("optionPositionDevice_" + arr[i], String.valueOf(-1));
+                    }
+                }
+                utilityClass.putValueInSharedPreference("combinedDevices", null);
+            }
+        }
+    }
+
     private void turnOnMethod() {
         String buttonText = commonBN.getText().toString();
 //        if (isDecimalDialog) {
@@ -589,8 +733,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void resetMethod() {
         sendData(92);
         sendData(IDENTIFIER_RESET);
-        optionPosition = -1;
-        utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+        utilityClass.clearSharedPreference();
         optionACTV.clearListSelection();
         resetBN.setVisibility(View.GONE);
         commonBN.setVisibility(View.GONE);
@@ -622,7 +765,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         } else if (timeDialog_endBN.getText().toString().equalsIgnoreCase("End time")) {
             Toast.makeText(activity, "Choose end time.", Toast.LENGTH_SHORT).show();
         } else {
-            utilityClass.putValueInSharedPreference("optionPosition", String.valueOf(optionPosition));
+            checkForCombinedUnitOption();
             if (pendingIntent != null) {
                 alarmManager.cancel(pendingIntent);
             }
@@ -642,11 +785,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     }
 
     private void setDropDownSelection() {
-        optionPosition = utilityClass.getOptionPosition();
+        optionPosition = utilityClass.getOptionPosition(applianceModel.getId());
         if (optionPosition == -1)
             optionACTV.clearListSelection();
         else
-            optionACTV.setListSelection(optionPosition);
+            optionACTV.setText(optionsList.get(optionPosition), false);
     }
 
     @SuppressLint("NewApi")

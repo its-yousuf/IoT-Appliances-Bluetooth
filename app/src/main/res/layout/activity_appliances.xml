@@ -46,7 +46,10 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/applianceRV"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent"
+            tools:listitem="@layout/item_appliance"
+            app:spanCount="2"
+            app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"/>
 
     </LinearLayout>
 

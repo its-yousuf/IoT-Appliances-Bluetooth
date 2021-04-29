@@ -53,8 +53,8 @@ public class UtilityClass {
         editor.clear().apply();
     }
 
-    public int getOptionPosition() {
-        String optionPosition = getValueFromSharedPreference("optionPosition");
+    public int getOptionPosition(int key) {
+        String optionPosition = getValueFromSharedPreference("optionPositionDevice_" + key);
         if (optionPosition != null)
             return Integer.valueOf(optionPosition);
         else

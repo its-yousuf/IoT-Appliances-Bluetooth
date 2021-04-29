@@ -14,7 +14,9 @@ import com.bumptech.glide.Glide;
 import com.example.bluetoothdummy.R;
 import com.example.bluetoothdummy.activities.ValuesActivity;
 import com.example.bluetoothdummy.models.ApplianceModel;
-import com.example.bluetoothdummy.models.ValueModel;
+import com.github.angads25.toggle.interfaces.OnToggledListener;
+import com.github.angads25.toggle.model.ToggleableView;
+import com.github.angads25.toggle.widget.LabeledSwitch;
 
 import java.util.List;
 
@@ -48,7 +50,6 @@ public class ApplianceRVAdapter extends RecyclerView.Adapter<ApplianceRVAdapter.
 
         private ImageView applianceImageIV;
         private TextView applianceNameTV;
-        private ApplianceModel applianceModel;
 
         public ItemAppliance(@NonNull View itemView) {
             super(itemView);
@@ -57,7 +58,6 @@ public class ApplianceRVAdapter extends RecyclerView.Adapter<ApplianceRVAdapter.
         }
 
         public void bind(ApplianceModel model) {
-            applianceModel = model;
             Glide.with(itemView.getContext()).load(model.getApplianceImage()).into(applianceImageIV);
             applianceNameTV.setText(model.getApplianceName());
             itemView.setOnClickListener(new View.OnClickListener() {

@@ -386,9 +386,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
-        if (optionPosition != -1) {
-            optionACTV.setText(optionsList.get(optionPosition), false);
-        }
+
         setUpLists();
     }
 
@@ -433,6 +431,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             commonBN.setVisibility(View.VISIBLE);
         }
 
+        if (optionPosition != -1) {
+            optionACTV.setText(optionsList.get(optionPosition), false);
+        }
+
         showData();
     }
 
@@ -458,7 +460,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                 for (i = 0; i < buffer.length && buffer[i] != 0; i++) {
                                 }
                                 final String strInput = new String(buffer, 0, i);
-                                String[] entries = strInput.split(";");
+                                String[] device_data = strInput.split("Device_data");
+                                String[] entries = device_data[1].split(";");
 //                                for (int j = 0; j < entries.length-1; j++) {
                                     String[] values = entries[applianceModel.getId()-1].split(",");
                                     Log.e(TAG, "Entry: " + entries[applianceModel.getId()-1]);

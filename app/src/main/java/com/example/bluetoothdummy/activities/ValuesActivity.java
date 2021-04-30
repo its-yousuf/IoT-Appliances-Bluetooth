@@ -135,27 +135,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         valueRV.setHasFixedSize(true);
         backIB = findViewById(R.id.backIB);
 
-        optionPosition = utilityClass.getOptionPosition(applianceModel.getId());
-        Log.e(TAG, "Option Position: " + optionPosition);
-
-        if (optionPosition != -1) {
-            resetBN.setVisibility(View.VISIBLE);
-        }
-
-        if (optionPosition == 0) {
-            commonBN.setText(R.string.text_add);
-            commonBN.setVisibility(View.VISIBLE);
-        } else if (optionPosition == 1) {
-            String value = utilityClass.getValueFromSharedPreference(applianceModel.getApplianceName());
-            if (value != null && value.equalsIgnoreCase("off")) {
-                commonBN.setText(R.string.text_turn_on);
-                commonBN.setVisibility(View.VISIBLE);
-            }
-        } else if (optionPosition == 2) {
-            commonBN.setText(R.string.text_list);
-            commonBN.setVisibility(View.VISIBLE);
-        }
-
         bindListeners();
     }
 
@@ -430,6 +409,30 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         estimationModelList.add(new EstimationModel(12320, 17.60, 700));
         estimationModelList.add(new EstimationModel(14490, 20.70, 700));
 
+
+        optionPosition = utilityClass.getOptionPosition(applianceModel.getId());
+        Log.e(TAG, "Option Position: " + optionPosition);
+
+        if (optionPosition != -1) {
+            resetBN.setVisibility(View.VISIBLE);
+        }
+
+        if (optionPosition == 0) {
+            commonBN.setText(R.string.text_add);
+            commonBN.setVisibility(View.VISIBLE);
+        } else if (optionPosition == 1) {
+            Integer input = Integer.valueOf(utilityClass.getValueFromSharedPreference("unitOptionAmount"));
+            unitOptionCalculationMethod(input);
+            String value = utilityClass.getValueFromSharedPreference(applianceModel.getApplianceName());
+            if (value != null && value.equalsIgnoreCase("off")) {
+                commonBN.setText(R.string.text_turn_on);
+                commonBN.setVisibility(View.VISIBLE);
+            }
+        } else if (optionPosition == 2) {
+            commonBN.setText(R.string.text_list);
+            commonBN.setVisibility(View.VISIBLE);
+        }
+
         showData();
     }
 
@@ -666,34 +669,39 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     alarmManager.cancel(pendingIntent);
                 }
                 int input = Integer.parseInt(amount);
-                for (int i = 0; i < estimationModelList.size(); i++) {
-                    if (input <= 579) {
-                        double total_units_per_month = (input / estimationModelList.get(0).getRate());
-                        total_units_per_day = (total_units_per_month / 30);
-                        Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                        Log.e("UNIT", "Actual Units: " + actual_unit);
-                        if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                            showTurnOffDialog();
-                        }
-                        break;
-                    } else if (input < estimationModelList.get(i).getRupees()) {
-                        int rupees = estimationModelList.get(i - 1).getRupees();
-                        double rate = estimationModelList.get(i).getRate();
-                        int unit = estimationModelList.get(i - 1).getUnit();
-                        double total_units_per_month = (unit + ((input - rupees) / rate));
-                        total_units_per_day = (total_units_per_month / 30);
-                        Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                        Log.e("UNIT", "Actual Units: " + actual_unit);
-                        if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                            isDialogCreated = true;
-                            showTurnOffDialog();
-                        }
-                        break;
-                    }
-                }
+                unitOptionCalculationMethod(input);
+                utilityClass.putValueInSharedPreference("unitOptionAmount", String.valueOf(input));
                 resetBN.setVisibility(View.VISIBLE);
                 commonBN.setVisibility(View.GONE);
                 amountDialog.dismiss();
+            }
+        }
+    }
+
+    private void unitOptionCalculationMethod(int input) {
+        for (int i = 0; i < estimationModelList.size(); i++) {
+            if (input <= 579) {
+                double total_units_per_month = (input / estimationModelList.get(0).getRate());
+                total_units_per_day = (total_units_per_month / 30);
+                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                Log.e("UNIT", "Actual Units: " + actual_unit);
+                if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                    showTurnOffDialog();
+                }
+                break;
+            } else if (input < estimationModelList.get(i).getRupees()) {
+                int rupees = estimationModelList.get(i - 1).getRupees();
+                double rate = estimationModelList.get(i).getRate();
+                int unit = estimationModelList.get(i - 1).getUnit();
+                double total_units_per_month = (unit + ((input - rupees) / rate));
+                total_units_per_day = (total_units_per_month / 30);
+                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+                Log.e("UNIT", "Actual Units: " + actual_unit);
+                if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                    isDialogCreated = true;
+                    showTurnOffDialog();
+                }
+                break;
             }
         }
     }
@@ -781,6 +789,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             }
             sendData(end_hour);
             sendData(applianceModel.getIdentifier_endTime());
+            commonBN.setVisibility(View.GONE);
             resetBN.setVisibility(View.VISIBLE);
             timeDialog.dismiss();
         }
@@ -809,6 +818,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         builder.setPositiveButton("Remind me later", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -820,7 +830,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         builder.setNegativeButton("Turn Off", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-//                dialog.dismiss();
+                dialog.dismiss();
                 dataReadingThread.interrupt();
                 commonBN.setText(R.string.text_turn_on);
                 commonBN.setVisibility(View.VISIBLE);

@@ -386,9 +386,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
-        if (optionPosition != -1) {
-            optionACTV.setText(optionsList.get(optionPosition), false);
-        }
+
         setUpLists();
     }
 
@@ -421,8 +419,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             commonBN.setText(R.string.text_add);
             commonBN.setVisibility(View.VISIBLE);
         } else if (optionPosition == 1) {
-            Integer input = Integer.valueOf(utilityClass.getValueFromSharedPreference("unitOptionAmount"));
-            unitOptionCalculationMethod(input);
+            String amount = utilityClass.getValueFromSharedPreference("unitOptionAmount");
+            if (amount != null) {
+                unitOptionCalculationMethod(Integer.valueOf(amount));
+            }
             String value = utilityClass.getValueFromSharedPreference(applianceModel.getApplianceName());
             if (value != null && value.equalsIgnoreCase("off")) {
                 commonBN.setText(R.string.text_turn_on);
@@ -431,6 +431,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         } else if (optionPosition == 2) {
             commonBN.setText(R.string.text_list);
             commonBN.setVisibility(View.VISIBLE);
+        }
+
+        if (optionPosition != -1) {
+            optionACTV.setText(optionsList.get(optionPosition), false);
         }
 
         showData();
@@ -443,8 +447,13 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                 InputStream inputStream;
                 try {
                     if (SingleInstance.mBTSocket == null) {
-                        Toast.makeText(activity, "Cannot read data from the device.", Toast.LENGTH_LONG).show();
-                        onBackPressed();
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(activity, "Cannot read data from the device.", Toast.LENGTH_LONG).show();
+                                onBackPressed();
+                            }
+                        });
                     } else {
                         inputStream = SingleInstance.mBTSocket.getInputStream();
                         while (!Thread.currentThread().isInterrupted()) {
@@ -458,101 +467,113 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                 for (i = 0; i < buffer.length && buffer[i] != 0; i++) {
                                 }
                                 final String strInput = new String(buffer, 0, i);
-                                String[] entries = strInput.split(";");
+                                String[] device_data = strInput.split("Device_data");
+                                String[] entries = device_data[1].split(";");
 //                                for (int j = 0; j < entries.length-1; j++) {
-                                    String[] values = entries[applianceModel.getId()-1].split(",");
-                                    Log.e(TAG, "Entry: " + entries[applianceModel.getId()-1]);
-                                    valueModelList = new ArrayList<>();
-                                    valueModelsArray = new ValueModel[7];
-                                    isVoltageValueGiven = false;
-                                    isCurrentValueGiven = false;
-                                    isPowerValueGiven = false;
-                                    isEnergyValueGiven = false;
-                                    isFrequencyValueGiven = false;
-                                    isPfValueGiven = false;
-                                    isTimeValueGiven = false;
-                                    for (int k = 0; k < values.length; k++) {
-                                        Log.e(TAG, "Value: " + values[k]);
-                                        if (values[k].contains("V")) {
-                                            isVoltageValueGiven = true;
-                                            previousVoltageValue = values[k].substring(0, values[k].length()-1);
-                                            Float a = Float.valueOf(previousVoltageValue);
-                                            valueModelsArray[0] = new ValueModel(previousVoltageValue, headingUnitModelList.get(0));
-//                                            valueModelList.add(new ValueModel(previousVoltageValue, headingUnitModelList.get(0)));
-                                        } else if (values[k].contains("A")) {
-                                            isCurrentValueGiven = true;
-                                            previousCurrentValue = values[k].substring(0, values[k].length()-1);
-                                            valueModelsArray[1] = new ValueModel(previousCurrentValue, headingUnitModelList.get(1));
-//                                            valueModelList.add(new ValueModel(previousCurrentValue, headingUnitModelList.get(1)));
-                                        } else if (values[k].matches("^[0-9]+(\\.[0-9]{1,2})?+W$")) {
-                                            isPowerValueGiven = true;
-                                            previousPowerValue = values[k].substring(0, values[k].length()-1);
-                                            valueModelsArray[2] = new ValueModel(previousPowerValue, headingUnitModelList.get(2));
-//                                            valueModelList.add(new ValueModel(previousPowerValue, headingUnitModelList.get(2)));
-                                        } else if (values[k].contains("KWh")) {
-                                            isEnergyValueGiven = true;
-                                            previousEnergyValue = values[k].substring(0, values[k].length()-3);
-                                            valueModelsArray[3] = new ValueModel(previousEnergyValue, headingUnitModelList.get(3));
-//                                            valueModelList.add(new ValueModel(previousEnergyValue, headingUnitModelList.get(3)));
-                                        } else if (values[k].contains("Hz")) {
-                                            isFrequencyValueGiven = true;
-                                            previousFrequencyValue = values[k].substring(0, values[k].length()-2);
-                                            valueModelsArray[4] = new ValueModel(previousFrequencyValue, headingUnitModelList.get(4));
-//                                            valueModelList.add(new ValueModel(previousFrequencyValue, headingUnitModelList.get(4)));
-                                        } else if (values[k].contains(":")) {
-                                            isTimeValueGiven = true;
-                                            previousTimeValue = values[k];
-                                            valueModelsArray[6] = new ValueModel(previousTimeValue, headingUnitModelList.get(6));
-//                                            valueModelList.add(new ValueModel(previousTimeValue, headingUnitModelList.get(6)));
-                                        } else if (values[k].contains("pf")) {
-                                            isPfValueGiven = true;
-                                            previousPfValue = values[k].substring(0, values[k].length()-2);
-                                            valueModelsArray[5] = new ValueModel(previousPfValue, headingUnitModelList.get(5));
-//                                            valueModelList.add(new ValueModel(previousPfValue, headingUnitModelList.get(5)));
-                                        }
-                                    }
-                                    if (!isVoltageValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousVoltageValue, headingUnitModelList.get(0)));
+                                String[] values = entries[applianceModel.getId() - 1].split(",");
+                                Log.e(TAG, "Device " + applianceModel.getId() + " Entry: " + entries[applianceModel.getId() - 1]);
+                                valueModelList = new ArrayList<>();
+                                valueModelsArray = new ValueModel[7];
+                                isVoltageValueGiven = false;
+                                isCurrentValueGiven = false;
+                                isPowerValueGiven = false;
+                                isEnergyValueGiven = false;
+                                isFrequencyValueGiven = false;
+                                isPfValueGiven = false;
+                                isTimeValueGiven = false;
+                                for (int k = 0; k < values.length; k++) {
+                                    Log.e(TAG, "Value: " + values[k]);
+                                    if (values[k].contains("V")) {
+                                        isVoltageValueGiven = true;
+                                        previousVoltageValue = values[k].substring(0, values[k].length() - 1);
+                                        Float a = Float.valueOf(previousVoltageValue);
                                         valueModelsArray[0] = new ValueModel(previousVoltageValue, headingUnitModelList.get(0));
-                                    } if (!isCurrentValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousCurrentValue, headingUnitModelList.get(1)));
+//                                            valueModelList.add(new ValueModel(previousVoltageValue, headingUnitModelList.get(0)));
+                                    } else if (values[k].contains("A")) {
+                                        isCurrentValueGiven = true;
+                                        previousCurrentValue = values[k].substring(0, values[k].length() - 1);
                                         valueModelsArray[1] = new ValueModel(previousCurrentValue, headingUnitModelList.get(1));
-                                    } if (!isPowerValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousPowerValue, headingUnitModelList.get(2)));
+//                                            valueModelList.add(new ValueModel(previousCurrentValue, headingUnitModelList.get(1)));
+                                    } else if (values[k].matches("^[0-9]+(\\.[0-9]{1,2})?+W$")) {
+                                        isPowerValueGiven = true;
+                                        previousPowerValue = values[k].substring(0, values[k].length() - 1);
                                         valueModelsArray[2] = new ValueModel(previousPowerValue, headingUnitModelList.get(2));
-                                    } if (!isEnergyValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousEnergyValue, headingUnitModelList.get(3)));
+//                                            valueModelList.add(new ValueModel(previousPowerValue, headingUnitModelList.get(2)));
+                                    } else if (values[k].contains("KWh")) {
+                                        isEnergyValueGiven = true;
+                                        previousEnergyValue = values[k].substring(0, values[k].length() - 3);
                                         valueModelsArray[3] = new ValueModel(previousEnergyValue, headingUnitModelList.get(3));
-                                    } if (!isFrequencyValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousFrequencyValue, headingUnitModelList.get(4)));
+//                                            valueModelList.add(new ValueModel(previousEnergyValue, headingUnitModelList.get(3)));
+                                    } else if (values[k].contains("Hz")) {
+                                        isFrequencyValueGiven = true;
+                                        previousFrequencyValue = values[k].substring(0, values[k].length() - 2);
                                         valueModelsArray[4] = new ValueModel(previousFrequencyValue, headingUnitModelList.get(4));
-                                    } if (!isPfValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousPfValue, headingUnitModelList.get(5)));
-                                        valueModelsArray[5] = new ValueModel(previousPfValue, headingUnitModelList.get(5));
-                                    } if (!isTimeValueGiven) {
-//                                        valueModelList.add(new ValueModel(previousTimeValue, headingUnitModelList.get(6)));
+//                                            valueModelList.add(new ValueModel(previousFrequencyValue, headingUnitModelList.get(4)));
+                                    } else if (values[k].contains(":")) {
+                                        isTimeValueGiven = true;
+                                        previousTimeValue = values[k];
                                         valueModelsArray[6] = new ValueModel(previousTimeValue, headingUnitModelList.get(6));
+//                                            valueModelList.add(new ValueModel(previousTimeValue, headingUnitModelList.get(6)));
+                                    } else if (values[k].contains("pf")) {
+                                        isPfValueGiven = true;
+                                        previousPfValue = values[k].substring(0, values[k].length() - 2);
+                                        valueModelsArray[5] = new ValueModel(previousPfValue, headingUnitModelList.get(5));
+//                                            valueModelList.add(new ValueModel(previousPfValue, headingUnitModelList.get(5)));
                                     }
-                                    runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            // approach 1
+                                }
+                                if (!isVoltageValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousVoltageValue, headingUnitModelList.get(0)));
+                                    valueModelsArray[0] = new ValueModel(previousVoltageValue, headingUnitModelList.get(0));
+                                }
+                                if (!isCurrentValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousCurrentValue, headingUnitModelList.get(1)));
+                                    valueModelsArray[1] = new ValueModel(previousCurrentValue, headingUnitModelList.get(1));
+                                }
+                                if (!isPowerValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousPowerValue, headingUnitModelList.get(2)));
+                                    valueModelsArray[2] = new ValueModel(previousPowerValue, headingUnitModelList.get(2));
+                                }
+                                if (!isEnergyValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousEnergyValue, headingUnitModelList.get(3)));
+                                    valueModelsArray[3] = new ValueModel(previousEnergyValue, headingUnitModelList.get(3));
+                                }
+                                if (!isFrequencyValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousFrequencyValue, headingUnitModelList.get(4)));
+                                    valueModelsArray[4] = new ValueModel(previousFrequencyValue, headingUnitModelList.get(4));
+                                }
+                                if (!isPfValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousPfValue, headingUnitModelList.get(5)));
+                                    valueModelsArray[5] = new ValueModel(previousPfValue, headingUnitModelList.get(5));
+                                }
+                                if (!isTimeValueGiven) {
+//                                        valueModelList.add(new ValueModel(previousTimeValue, headingUnitModelList.get(6)));
+                                    valueModelsArray[6] = new ValueModel(previousTimeValue, headingUnitModelList.get(6));
+                                }
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        // approach 1
 //                                            ValuesRVAdapter adapter = new ValuesRVAdapter(valueModelList);
 
-                                            // approach 2
-                                            ValuesRVAdapter adapter = new ValuesRVAdapter(valueModelsArray);
+                                        // approach 2
+                                        ValuesRVAdapter adapter = new ValuesRVAdapter(valueModelsArray);
 
-                                            valueRV.setAdapter(adapter);
+                                        valueRV.setAdapter(adapter);
 
-                                            actual_unit = Double.valueOf(valueModelsArray[3].getValue());
-                                            if (total_units_per_day != -1 && actual_unit > total_units_per_day && !isDialogCreated) {
-                                                isDialogCreated = true;
-                                                showTurnOffDialog();
+                                        if (optionPosition == 1) {
+                                            String value = valueModelsArray[3].getValue();
+                                            if (value != null || !value.equals("")) {
+                                                actual_unit = Double.valueOf(valueModelsArray[3].getValue());
+                                                if (total_units_per_day != -1 && actual_unit > total_units_per_day && !isDialogCreated) {
+                                                    isDialogCreated = true;
+                                                    showTurnOffDialog();
+                                                }
                                             }
                                         }
-                                    });
-//                                }
+                                    }
+                                });
                             }
+//                            }
                             Thread.sleep(500);
                         }
                     }
@@ -735,8 +756,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 //                sendData(2);
             showData();
             utilityClass.putValueInSharedPreference(applianceModel.getApplianceName(), null);
-        } else if (buttonText.equalsIgnoreCase(getString(R.string.text_list))) {
-
+        } else if (buttonText.equals(getString(R.string.text_list))) {
+            startActivity(new Intent(activity, PeekTimeActivity.class));
         }
     }
 
@@ -792,6 +813,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             commonBN.setVisibility(View.GONE);
             resetBN.setVisibility(View.VISIBLE);
             timeDialog.dismiss();
+            showData();
         }
     }
 

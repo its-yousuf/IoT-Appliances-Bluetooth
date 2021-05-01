@@ -67,15 +67,24 @@ public class ApplianceOnOffRVAdapter extends RecyclerView.Adapter<ApplianceOnOff
         public void bind(ApplianceModel model) {
             Glide.with(itemView.getContext()).load(model.getApplianceImage()).into(applianceImageIV);
             applianceNameTV.setText(model.getApplianceName());
+            String value = utilityClass.getValueFromSharedPreference(model.getApplianceName());
+            if (value != null) {
+                if (value.equalsIgnoreCase("off"))
+                    applianceSW.setOn(false);
+                else if (value.equalsIgnoreCase("on"))
+                    applianceSW.setOn(true);
+            }
             applianceSW.setOnToggledListener(new OnToggledListener() {
                 @Override
                 public void onSwitched(ToggleableView toggleableView, boolean isOn) {
                     if (isOn) {
                         sendData(92);
                         sendData(model.getIdentifier_on());
+                        utilityClass.putValueInSharedPreference(model.getApplianceName(), "on");
                     } else {
                         sendData(51);
                         sendData(model.getIdentifier_off());
+                        utilityClass.putValueInSharedPreference(model.getApplianceName(), "off");
                     }
                     try {
                         Thread.sleep(5000);

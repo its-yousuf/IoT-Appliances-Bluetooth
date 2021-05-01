@@ -37,19 +37,19 @@ public class UtilityClass {
     }
 
     public void putValueInSharedPreference(String key, String value) {
-        SharedPreferences.Editor editor = activity.getSharedPreferences("userDetails", MODE_PRIVATE).edit();
+        SharedPreferences.Editor editor = activity.getSharedPreferences("deviceData", MODE_PRIVATE).edit();
         editor.putString(key, value);
         editor.apply();
         editor.commit();
     }
 
     public String getValueFromSharedPreference(String key) {
-        SharedPreferences sharedPreferences = activity.getSharedPreferences("userDetails", MODE_PRIVATE);
+        SharedPreferences sharedPreferences = activity.getSharedPreferences("deviceData", MODE_PRIVATE);
         return sharedPreferences.getString(key, null);
     }
 
     public void clearSharedPreference() {
-        SharedPreferences.Editor editor = activity.getSharedPreferences("userDetails", MODE_PRIVATE).edit();
+        SharedPreferences.Editor editor = activity.getSharedPreferences("deviceData", MODE_PRIVATE).edit();
         editor.clear().apply();
     }
 

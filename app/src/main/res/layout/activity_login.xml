@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.LoginActivity"
+    android:orientation="vertical"
+    android:focusableInTouchMode="false"
+    android:background="@color/yellowColorPrimary">
+
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="5pt"
+        android:layout_centerHorizontal="true"
+        android:layout_above="@id/mainLL"
+        android:textSize="40sp"
+        android:maxLines="1"
+        android:text="LOGIN"
+        android:autoSizeTextType="uniform"
+        style="@style/TextAppearance.AppCompat.Headline"
+        android:textColor="@color/white"/>
+
+    <LinearLayout
+        android:id="@+id/mainLL"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/curve_linear_layout"
+        android:layout_centerInParent="true"
+        android:layout_marginLeft="5pt"
+        android:layout_marginRight="5pt"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/titleTV"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter Serial Number"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            android:gravity="center"
+            android:layout_marginTop="5pt"
+            android:layout_centerHorizontal="true"
+            style="@style/TextAppearance.AppCompat.Headline"
+            android:textColor="@color/yellowColorPrimary"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/serialNumberTIL"
+            android:layout_below="@id/dialog_TitleTV"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="10pt"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+            app:boxBackgroundColor="@color/yellowColorLight"
+            app:hintTextColor="@color/white"
+            app:prefixTextColor="@color/white"
+            android:textColorHint="@color/white"
+            app:boxCornerRadiusTopEnd="5pt"
+            app:boxCornerRadiusTopStart="5pt"
+            app:endIconMode="clear_text"
+            android:hint="Serial Number">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/serialNumberTIET"
+                android:textColor="@color/white"
+                android:inputType="text"
+                android:imeOptions="actionDone"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <br.com.simplepass.loadingbutton.customViews.CircularProgressButton
+            android:id="@+id/loginBN"
+            android:layout_width="100pt"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="5pt"
+            android:text="Login"
+            style="@style/ProgressButtonStyle"/>
+
+    </LinearLayout>
+
+</RelativeLayout>

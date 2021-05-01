@@ -230,9 +230,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         applianceDialog_applianceRV.setLayoutManager(new LinearLayoutManager(this));
 
         List<ApplianceModel> applianceModelList = new ArrayList<>();
-        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Bulb", 2, 1, 25, 41, 42));
-        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 26, 43, 44));
-        applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Lamp", 6, 5, 27, 45, 46));
+        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Bulb", 2, 1, 25, 41, 42, 61));
+        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 26, 43, 44, 62));
+        applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Lamp", 6, 5, 27, 45, 46, 63));
 
         ApplianceCheckRVAdapter adapter = new ApplianceCheckRVAdapter(applianceModelList);
         applianceDialog_applianceRV.setAdapter(adapter);
@@ -332,9 +332,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
         Toast.makeText(activity, "Peek time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
         checkForCombinedUnitOption();
+        sendData(applianceModel.getIdentifier_unit_peek());
         commonBN.setText(R.string.text_list);
         commonBN.setVisibility(View.VISIBLE);
         resetBN.setVisibility(View.VISIBLE);
+        showData();
     }
 
     private void showTimeDialog() {
@@ -648,6 +650,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     Double value = Double.valueOf(amount) * 100;
                     sendData(value.intValue());
                     sendData(applianceModel.getIdentifier_extra());
+                    showData();
                 } else {
                     Double value = Double.valueOf(amount) * 10;
                     sendData(value.intValue());
@@ -680,6 +683,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                 }
                 resetBN.setVisibility(View.VISIBLE);
                 amountDialog.dismiss();
+                showData();
             }
         } else {
             if (Integer.valueOf(amount) == 0) {
@@ -692,9 +696,11 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                 int input = Integer.parseInt(amount);
                 unitOptionCalculationMethod(input);
                 utilityClass.putValueInSharedPreference("unitOptionAmount", String.valueOf(input));
+                sendData(applianceModel.getIdentifier_unit_peek());
                 resetBN.setVisibility(View.VISIBLE);
                 commonBN.setVisibility(View.GONE);
                 amountDialog.dismiss();
+                showData();
             }
         }
     }
@@ -803,7 +809,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             sendData(start_hour);
             sendData(applianceModel.getIdentifier_startTime());
             try {
-                Thread.sleep(5000);
+                Thread.sleep(10000);
             } catch (InterruptedException e) {
                 Log.e(TAG, "validateTimeMethod: Exception: " + e);
                 timeDialog.dismiss();

@@ -12,19 +12,21 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BluetoothDummy">
-        <activity android:name=".activities.PeekTimeActivity"></activity>
-
-        <receiver android:name=".classes.PeekTimeService" />
-
-        <activity android:name=".activities.ValuesActivity"></activity>
-        <activity android:name=".activities.AppliancesActivity" />
-        <activity android:name=".activities.BluetoothActivity">
+        <activity android:name=".activities.LoginActivity"></activity>
+        <activity android:name=".activities.SplashActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".activities.PeekTimeActivity" />
+
+        <receiver android:name=".classes.PeekTimeService" />
+
+        <activity android:name=".activities.ValuesActivity" />
+        <activity android:name=".activities.AppliancesActivity" />
+        <activity android:name=".activities.BluetoothActivity"></activity>
     </application>
 
 </manifest>

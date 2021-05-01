@@ -3,10 +3,10 @@ package com.example.bluetoothdummy.models;
 import java.io.Serializable;
 
 public class ApplianceModel implements Serializable {
-    private int id, applianceImage, identifier_on, identifier_off, identifier_extra, identifier_startTime, identifier_endTime;
+    private int id, applianceImage, identifier_on, identifier_off, identifier_extra, identifier_startTime, identifier_endTime, identifier_unit_peek;
     private String applianceName;
 
-    public ApplianceModel(int id, int applianceImage, String applianceName, int identifier_on, int identifier_off, int identifier_extra, int identifier_startTime, int identifier_endTime) {
+    public ApplianceModel(int id, int applianceImage, String applianceName, int identifier_on, int identifier_off, int identifier_extra, int identifier_startTime, int identifier_endTime, int identifier_unit_peek) {
         this.id = id;
         this.applianceImage = applianceImage;
         this.applianceName = applianceName;
@@ -15,6 +15,7 @@ public class ApplianceModel implements Serializable {
         this.identifier_extra = identifier_extra;
         this.identifier_startTime = identifier_startTime;
         this.identifier_endTime = identifier_endTime;
+        this.identifier_unit_peek = identifier_unit_peek;
     }
 
     public int getId() {
@@ -47,5 +48,9 @@ public class ApplianceModel implements Serializable {
 
     public int getIdentifier_endTime() {
         return identifier_endTime;
+    }
+
+    public int getIdentifier_unit_peek() {
+        return identifier_unit_peek;
     }
 }

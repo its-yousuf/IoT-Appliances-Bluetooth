@@ -1,5 +1,4 @@
 package com.example.bluetoothdummy.activities;
-
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -101,7 +100,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private ImageButton dialog_closeIB, timeDialog_closeIB, applianceDialog_closeIB;
     private MaterialButton dialog_okBN, timeDialog_okBN, timeDialog_startBN, timeDialog_endBN, applianceDialog_okBN;
     private RecyclerView applianceDialog_applianceRV;
-
+    // Handler Variable
+    private Handler dialogHandler;
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -146,6 +147,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         optionACTV.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                if (dialogHandler != null) {
+                    Log.e(TAG, "onItemClick: removing handler");
+                    dialogHandler.removeCallbacksAndMessages(null);
+                }
                 if (optionPosition == -1) {
                     methodOptionSelection(position);
                 } else {
@@ -160,6 +165,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void methodOptionSelection(int position) {
         optionPosition = position;
+        commonBN.setText("");
         if (position == 0) {
             showCheckApplianceDialog();
         } else if (position == 1) {
@@ -472,7 +478,6 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                                 for (i = 0; i < buffer.length && buffer[i] != 0; i++) {
                                 }
                                 final String strInput = new String(buffer, 0, i);
-                                utilityClass.putValueInSharedPreference("input", strInput);
                                 String[] device_data = strInput.split("Device_data");
                                 showDataInRV(device_data, true);
 
@@ -490,6 +495,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     }
 
     private void showDataInRV(String[] device_data, Boolean isThread) {
+        if (device_data.length <= 1) {
+            return;
+        }
+        utilityClass.putValueInSharedPreference("input", device_data[1]);
         String[] entries = device_data[1].split(";");
         String[] values = entries[applianceModel.getId() - 1].split(",");
         Log.e(TAG, "Device " + applianceModel.getId() + " Entry: " + entries[applianceModel.getId() - 1]);
@@ -645,11 +654,13 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     alarmManager.cancel(pendingIntent);
                 }
                 if (commonBN.getText().toString().equalsIgnoreCase(getString(R.string.text_add))) {
+                    Log.e(TAG, "validateAmountMethod: " + "If");
                     Double value = Double.valueOf(amount) * 100;
                     sendData(value.intValue());
                     sendData(applianceModel.getIdentifier_extra());
                     showData();
                 } else {
+                    Log.e(TAG, "validateAmountMethod: " + "else");
                     Double value = Double.valueOf(amount) * 10;
                     sendData(value.intValue());
                     if (id_List.size() == 3) {
@@ -845,7 +856,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
-                new Handler().postDelayed(new Runnable() {
+                dialogHandler = new Handler();
+                dialogHandler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         showTurnOffDialog();
@@ -892,6 +904,10 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     @Override
     public void onBackPressed() {
         dataReadingThread.interrupt();
+        if (dialogHandler != null) {
+            Log.e(TAG, "onBackPressed: removing handler");
+            dialogHandler.removeCallbacksAndMessages(null);
+        }
         super.onBackPressed();
     }
 

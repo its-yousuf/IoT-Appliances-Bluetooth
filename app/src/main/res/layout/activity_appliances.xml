@@ -35,6 +35,17 @@
             android:foreground="?selectableItemBackground"
             android:layout_marginLeft="10pt"/>
 
+        <ImageButton
+            android:id="@+id/settingIB"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:src="@drawable/ic_setting"
+            android:layout_centerVertical="true"
+            android:layout_alignParentRight="true"
+            android:foreground="?selectableItemBackground"
+            android:layout_marginRight="10pt"/>
+
     </RelativeLayout>
 
     <LinearLayout

@@ -50,7 +50,7 @@ public class ApplianceModel implements Serializable {
         return identifier_endTime;
     }
 
-    public int getIdentifier_unit_peek() {
+    public int getIdentifier_unit_peak() {
         return identifier_unit_peek;
     }
 }

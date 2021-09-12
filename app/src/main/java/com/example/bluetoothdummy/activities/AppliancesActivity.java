@@ -1,20 +1,32 @@
 package com.example.bluetoothdummy.activities;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.example.bluetoothdummy.R;
 import com.example.bluetoothdummy.adapters.ApplianceRVAdapter;
 import com.example.bluetoothdummy.models.ApplianceModel;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,9 +38,15 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
     // Appliance UI
     private TextView toolbarTitleTV;
     private RecyclerView applianceRV;
-    private ImageButton backIB;
+    private ImageButton backIB, settingIB;
     // Data variables
     private List<ApplianceModel> applianceModelList;
+    // Dialog variables
+    private AlertDialog timeDialog;
+    private ImageButton timeDialog_closeIB;
+    private MaterialButton timeDialog_okBN, timeDialog_startBN, timeDialog_endBN;
+    // Peek time variables
+    private int start_hour = -1, end_hour = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,12 +65,14 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
         applianceRV.setLayoutManager(new GridLayoutManager(activity, 2, LinearLayoutManager.VERTICAL, false));
         applianceRV.setHasFixedSize(true);
         backIB = findViewById(R.id.backIB);
+        settingIB = findViewById(R.id.settingIB);
 
         bindListeners();
     }
 
     private void bindListeners() {
         backIB.setOnClickListener(this);
+        settingIB.setOnClickListener(this);
 
         setUpApplianceList();
     }
@@ -73,6 +93,91 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
     public void onClick(View v) {
         if (v == backIB) {
             onBackPressed();
+        } else if (v == settingIB) {
+            showTimeDialog();
+        } else if (timeDialog_closeIB != null && v == timeDialog_closeIB) {
+            timeDialog.dismiss();
+        } else if (timeDialog_startBN != null && v == timeDialog_startBN) {
+            timePickerMethod("Select Start Time");
+        } else if (timeDialog_endBN != null && v == timeDialog_endBN) {
+            timePickerMethod("Select End Time");
+        } else if (timeDialog_okBN != null && v == timeDialog_okBN) {
+            validateTimeMethod();
+        }
+    }
+
+    private void showTimeDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        View dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_enter_time, null);
+        builder.setView(dialogView);
+
+        bindTimeDialogControls(dialogView);
+
+        timeDialog = builder.create();
+        timeDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        timeDialog.setCanceledOnTouchOutside(false);
+        timeDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        timeDialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    timeDialog.dismiss();
+                    return true;
+                }
+                return false;
+            }
+        });
+        timeDialog.show();
+    }
+
+    private void bindTimeDialogControls(View view) {
+        timeDialog_closeIB = view.findViewById(R.id.dialog_closeIB);
+        timeDialog_okBN = view.findViewById(R.id.dialog_okBN);
+        timeDialog_startBN = view.findViewById(R.id.dialog_startTimeBN);
+        timeDialog_endBN = view.findViewById(R.id.dialog_endTimeBN);
+
+        bindTimeDialogListeners();
+    }
+
+    private void bindTimeDialogListeners() {
+        timeDialog_closeIB.setOnClickListener(this);
+        timeDialog_okBN.setOnClickListener(this);
+        timeDialog_startBN.setOnClickListener(this);
+        timeDialog_endBN.setOnClickListener(this);
+    }
+
+    private void timePickerMethod(String title) {
+        MaterialTimePicker materialTimePicker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setTitleText(title)
+                .build();
+        materialTimePicker.show(getSupportFragmentManager(), "Time Picker");
+        materialTimePicker.addOnPositiveButtonClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (title.equalsIgnoreCase("Select Start Time")) {
+                    start_hour = materialTimePicker.getHour();
+                    timeDialog_startBN.setText("start time : " + start_hour);
+                } else if (title.equalsIgnoreCase("Select End Time")) {
+                    end_hour = materialTimePicker.getHour();
+                    timeDialog_endBN.setText("end time : " + end_hour);
+                }
+            }
+        });
+    }
+
+    private void validateTimeMethod() {
+        if (timeDialog_startBN.getText().toString().equalsIgnoreCase("Start time")) {
+            Toast.makeText(activity, "Choose start time.", Toast.LENGTH_SHORT).show();
+        } else if (timeDialog_endBN.getText().toString().equalsIgnoreCase("End time")) {
+            Toast.makeText(activity, "Choose end time.", Toast.LENGTH_SHORT).show();
+        } else {
+            SharedPreferences.Editor editor = activity.getSharedPreferences("deviceDetails", MODE_PRIVATE).edit();
+            editor.putInt("peekTimeStart", start_hour);
+            editor.putInt("peekTimeEnd", end_hour);
+            editor.apply();
+            editor.commit();
+            Toast.makeText(activity, "Peek Time setting Changed.", Toast.LENGTH_SHORT).show();
         }
     }
 }

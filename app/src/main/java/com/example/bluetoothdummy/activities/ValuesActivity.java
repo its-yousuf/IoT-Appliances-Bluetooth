@@ -169,7 +169,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         if (position == 0) {
             showCheckApplianceDialog();
         } else if (position == 1) {
-            showAlertDialog("Enter Amount", "Amount", false, 0);
+            showAlertDialog("Enter Units", "Unit", true, 1);
         } else if (position == 2) {
             createService();
         } else if (position == 3) {
@@ -233,9 +233,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         applianceDialog_applianceRV.setLayoutManager(new LinearLayoutManager(this));
 
         List<ApplianceModel> applianceModelList = new ArrayList<>();
-        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Bulb", 2, 1, 25, 41, 42, 61));
-        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 26, 43, 44, 62));
-        applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Lamp", 6, 5, 27, 45, 46, 63));
+        applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Device 1", 2, 1, 25, 41, 42, 61));
+        applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Device 2", 4, 3, 26, 43, 44, 62));
+        applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Device 3", 6, 5, 27, 45, 46, 63));
 
         ApplianceCheckRVAdapter adapter = new ApplianceCheckRVAdapter(applianceModelList);
         applianceDialog_applianceRV.setAdapter(adapter);
@@ -287,7 +287,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             dialog_amountTIET.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             dialog_amountTIET.addTextChangedListener(new DecimalFilter(activity, dialog_amountTIET, decimalPlaces));
         } else {
-            dialog_amountTIL.setPrefixText("Rs. ");
+//            dialog_amountTIL.setPrefixText("Rs. ");
             dialog_amountTIET.setInputType(InputType.TYPE_CLASS_NUMBER);
             setUpDialogTIET_TextWatcher();
         }
@@ -333,9 +333,9 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
             Log.e(TAG,"Adding a day");
         }
         alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
-        Toast.makeText(activity, "Peek time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "Peak time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
         checkForCombinedUnitOption();
-        sendData(applianceModel.getIdentifier_unit_peek());
+        sendData(applianceModel.getIdentifier_unit_peak());
         commonBN.setText(R.string.text_list);
         commonBN.setVisibility(View.VISIBLE);
         resetBN.setVisibility(View.VISIBLE);
@@ -386,8 +386,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void setUpOptionDropdownMenu() {
         optionsList = new ArrayList<>();
         optionsList.add("Combined Units");
-        optionsList.add("Unit");
-        optionsList.add("Peek Time");
+        optionsList.add("Unit/Month");
+        optionsList.add("Peak Time");
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
         optionACTV.setAdapter(adapter);
@@ -426,7 +426,8 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         } else if (optionPosition == 1) {
             String amount = utilityClass.getValueFromSharedPreference("unitOptionAmount");
             if (amount != null) {
-                unitOptionCalculationMethod(Integer.valueOf(amount));
+//                unitOptionCalculationMethod(Integer.valueOf(amount));
+                unitOptionCalculationMethod(Double.valueOf(amount));
             }
             String value = utilityClass.getValueFromSharedPreference(applianceModel.getApplianceName());
             if (value != null && value.equalsIgnoreCase("off")) {
@@ -486,7 +487,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                         }
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "showData: Exception" + e);
+                    Log.e(TAG, "showData: Exception: " + e);
                     e.printStackTrace();
                 }
             }
@@ -584,13 +585,17 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         valueRV.setAdapter(adapter);
 
         if (optionPosition == 1) {
-            String value = valueModelsArray[3].getValue();
-            if (value != null || !value.equals("")) {
-                actual_unit = Double.valueOf(valueModelsArray[3].getValue());
-                if (total_units_per_day != -1 && actual_unit > total_units_per_day && !isDialogCreated) {
-                    isDialogCreated = true;
-                    showTurnOffDialog();
+            try {
+                String value = valueModelsArray[3].getValue();
+                if (value != null || !value.equals("")) {
+                    actual_unit = Double.valueOf(valueModelsArray[3].getValue());
+                    if (total_units_per_day != -1 && actual_unit > total_units_per_day && !isDialogCreated) {
+                        isDialogCreated = true;
+                        showTurnOffDialog();
+                    }
                 }
+            } catch (Exception e) {
+                Log.e(TAG, "setUpRV: Exception: " + e);
             }
         }
     }
@@ -643,25 +648,24 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     }
 
     private void validateAmountMethod() {
-        String amount = dialog_amountTIET.getText().toString().trim();
-        if (utilityClass.checkIsNullOrEmpty(amount)) {
+        String units = dialog_amountTIET.getText().toString().trim();
+        Double value = Double.valueOf(units);
+        if (utilityClass.checkIsNullOrEmpty(units)) {
             utilityClass.enableTILError(dialog_amountTIL, "Can not be empty");
-        } else if (isDecimalDialog) {
-            if (Double.valueOf(amount) == 0) {
-                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
-            } else {
-                if (pendingIntent != null) {
-                    alarmManager.cancel(pendingIntent);
-                }
+        } else if (value == 0) {
+            utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
+        } else {
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent);
+            }
+            if (optionPosition == 0) {
                 if (commonBN.getText().toString().equalsIgnoreCase(getString(R.string.text_add))) {
-                    Log.e(TAG, "validateAmountMethod: " + "If");
-                    Double value = Double.valueOf(amount) * 100;
+                    value = value * 100;
                     sendData(value.intValue());
                     sendData(applianceModel.getIdentifier_extra());
-                    showData();
+//                    showData();
                 } else {
-                    Log.e(TAG, "validateAmountMethod: " + "else");
-                    Double value = Double.valueOf(amount) * 10;
+                    value = value * 10;
                     sendData(value.intValue());
                     if (id_List.size() == 3) {
                         sendData(IDENTIFIER_COMBINED_UNITS_1_2_3);
@@ -692,55 +696,127 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                 }
                 resetBN.setVisibility(View.VISIBLE);
                 amountDialog.dismiss();
-                showData();
-            }
-        } else {
-            if (Integer.valueOf(amount) == 0) {
-                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid amount");
-            } else {
+            } else if (optionPosition == 1) {
                 checkForCombinedUnitOption();
-                if (pendingIntent != null) {
-                    alarmManager.cancel(pendingIntent);
-                }
-                int input = Integer.parseInt(amount);
-                unitOptionCalculationMethod(input);
-                utilityClass.putValueInSharedPreference("unitOptionAmount", String.valueOf(input));
-                sendData(applianceModel.getIdentifier_unit_peek());
+                unitOptionCalculationMethod(value);
+                utilityClass.putValueInSharedPreference("unitOptionAmount", String.valueOf(value));
+                sendData(applianceModel.getIdentifier_unit_peak());
                 resetBN.setVisibility(View.VISIBLE);
                 commonBN.setVisibility(View.GONE);
                 amountDialog.dismiss();
-                showData();
+            }
+        }
+
+//        String amount = dialog_amountTIET.getText().toString().trim();
+//        if (utilityClass.checkIsNullOrEmpty(amount)) {
+//            utilityClass.enableTILError(dialog_amountTIL, "Can not be empty");
+//        } else if (isDecimalDialog) {
+//            if (Double.valueOf(amount) == 0) {
+//                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid unit");
+//            } else {
+//                if (pendingIntent != null) {
+//                    alarmManager.cancel(pendingIntent);
+//                }
+//                if (commonBN.getText().toString().equalsIgnoreCase(getString(R.string.text_add))) {
+//                    Log.e(TAG, "validateAmountMethod: " + "If");
+//                    Double value = Double.valueOf(amount) * 100;
+//                    sendData(value.intValue());
+//                    sendData(applianceModel.getIdentifier_extra());
+//                    showData();
+//                } else {
+//                    Log.e(TAG, "validateAmountMethod: " + "else");
+//                    Double value = Double.valueOf(amount) * 10;
+//                    sendData(value.intValue());
+//                    if (id_List.size() == 3) {
+//                        sendData(IDENTIFIER_COMBINED_UNITS_1_2_3);
+//                        utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+//                        utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+//                        utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+//                        utilityClass.putValueInSharedPreference("combinedDevices", "1,2,3");
+//                    } else if (id_List.get(0) == 1) {
+//                        if (id_List.get(1) == 2) {
+//                            sendData(IDENTIFIER_COMBINED_UNITS_1_2);
+//                            utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+//                            utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+//                            utilityClass.putValueInSharedPreference("combinedDevices", "1,2");
+//                        } else if (id_List.get(1) == 3) {
+//                            sendData(IDENTIFIER_COMBINED_UNITS_1_3);
+//                            utilityClass.putValueInSharedPreference("optionPositionDevice_1", String.valueOf(optionPosition));
+//                            utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+//                            utilityClass.putValueInSharedPreference("combinedDevices", "1,3");
+//                        }
+//                    } else if (id_List.get(0) == 2) {
+//                        sendData(IDENTIFIER_COMBINED_UNITS_2_3);
+//                        utilityClass.putValueInSharedPreference("optionPositionDevice_2", String.valueOf(optionPosition));
+//                        utilityClass.putValueInSharedPreference("optionPositionDevice_3", String.valueOf(optionPosition));
+//                        utilityClass.putValueInSharedPreference("combinedDevices", "2,3");
+//                    }
+//                    commonBN.setText(R.string.text_add);
+//                    commonBN.setVisibility(View.VISIBLE);
+//                }
+//                resetBN.setVisibility(View.VISIBLE);
+//                amountDialog.dismiss();
+//                showData();
+//            }
+//        } else {
+//            if (Integer.valueOf(amount) == 0) {
+//                utilityClass.enableTILError(dialog_amountTIL, "'0' is not valid amount");
+//            } else {
+//                checkForCombinedUnitOption();
+//                if (pendingIntent != null) {
+//                    alarmManager.cancel(pendingIntent);
+//                }
+//                int input = Integer.parseInt(amount);
+//                unitOptionCalculationMethod(input);
+//                utilityClass.putValueInSharedPreference("unitOptionAmount", String.valueOf(input));
+//                sendData(applianceModel.getIdentifier_unit_peak());
+//                resetBN.setVisibility(View.VISIBLE);
+//                commonBN.setVisibility(View.GONE);
+//                amountDialog.dismiss();
+//                showData();
+//            }
+//        }
+    }
+
+    private void unitOptionCalculationMethod(double input) {
+        if (input <= 0) {
+            Toast.makeText(activity, "Unit can not not be '0' or less than '0'", Toast.LENGTH_SHORT).show();
+        } else {
+            total_units_per_day = (input / 30);
+            if (actual_unit != -1 && actual_unit > total_units_per_day) {
+                isDialogCreated = true;
+                showTurnOffDialog();
             }
         }
     }
 
-    private void unitOptionCalculationMethod(int input) {
-        for (int i = 0; i < estimationModelList.size(); i++) {
-            if (input <= 579) {
-                double total_units_per_month = (input / estimationModelList.get(0).getRate());
-                total_units_per_day = (total_units_per_month / 30);
-                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                Log.e("UNIT", "Actual Units: " + actual_unit);
-                if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                    showTurnOffDialog();
-                }
-                break;
-            } else if (input < estimationModelList.get(i).getRupees()) {
-                int rupees = estimationModelList.get(i - 1).getRupees();
-                double rate = estimationModelList.get(i).getRate();
-                int unit = estimationModelList.get(i - 1).getUnit();
-                double total_units_per_month = (unit + ((input - rupees) / rate));
-                total_units_per_day = (total_units_per_month / 30);
-                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
-                Log.e("UNIT", "Actual Units: " + actual_unit);
-                if (actual_unit != -1 && actual_unit > total_units_per_day) {
-                    isDialogCreated = true;
-                    showTurnOffDialog();
-                }
-                break;
-            }
-        }
-    }
+//    private void unitOptionCalculationMethod(int input) {
+//        for (int i = 0; i < estimationModelList.size(); i++) {
+//            if (input <= 579) {
+//                double total_units_per_month = (input / estimationModelList.get(0).getRate());
+//                total_units_per_day = (total_units_per_month / 30);
+//                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+//                Log.e("UNIT", "Actual Units: " + actual_unit);
+//                if (actual_unit != -1 && actual_unit > total_units_per_day) {
+//                    showTurnOffDialog();
+//                }
+//                break;
+//            } else if (input < estimationModelList.get(i).getRupees()) {
+//                int rupees = estimationModelList.get(i - 1).getRupees();
+//                double rate = estimationModelList.get(i).getRate();
+//                int unit = estimationModelList.get(i - 1).getUnit();
+//                double total_units_per_month = (unit + ((input - rupees) / rate));
+//                total_units_per_day = (total_units_per_month / 30);
+//                Log.e("UNIT", "Total Units Per day: " + total_units_per_day);
+//                Log.e("UNIT", "Actual Units: " + actual_unit);
+//                if (actual_unit != -1 && actual_unit > total_units_per_day) {
+//                    isDialogCreated = true;
+//                    showTurnOffDialog();
+//                }
+//                break;
+//            }
+//        }
+//    }
 
     private void checkForCombinedUnitOption() {
         utilityClass.putValueInSharedPreference("optionPositionDevice_" + applianceModel.getId(), String.valueOf(optionPosition));

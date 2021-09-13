@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.Activity;
 import android.content.DialogInterface;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -43,10 +42,11 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
     private List<ApplianceModel> applianceModelList;
     // Dialog variables
     private AlertDialog timeDialog;
+    private TextView timeDialog_TitleTV;
     private ImageButton timeDialog_closeIB;
     private MaterialButton timeDialog_okBN, timeDialog_startBN, timeDialog_endBN;
     // Peek time variables
-    private int start_hour = -1, end_hour = -1;
+    private Integer start_hour = -1, end_hour = -1, start_minute = -1, end_minute = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,6 +135,9 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
         timeDialog_okBN = view.findViewById(R.id.dialog_okBN);
         timeDialog_startBN = view.findViewById(R.id.dialog_startTimeBN);
         timeDialog_endBN = view.findViewById(R.id.dialog_endTimeBN);
+        timeDialog_TitleTV = view.findViewById(R.id.dialog_TitleTV);
+
+        timeDialog_TitleTV.setText("ENTER PEAK TIME");
 
         bindTimeDialogListeners();
     }
@@ -148,19 +151,29 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
 
     private void timePickerMethod(String title) {
         MaterialTimePicker materialTimePicker = new MaterialTimePicker.Builder()
-                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setTitleText(title)
                 .build();
         materialTimePicker.show(getSupportFragmentManager(), "Time Picker");
         materialTimePicker.addOnPositiveButtonClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                String time = null;
+                if (materialTimePicker.getHour() < 12 && materialTimePicker.getHour() >= 0) {
+                    time = String.format("%02d", materialTimePicker.getHour()) + ":" +
+                            String.format("%02d", materialTimePicker.getMinute()) + " AM";
+                } else {
+                    time = String.format("%02d", materialTimePicker.getHour() - 12) + ":" +
+                            String.format("%02d", materialTimePicker.getMinute()) + " PM";
+                }
                 if (title.equalsIgnoreCase("Select Start Time")) {
                     start_hour = materialTimePicker.getHour();
-                    timeDialog_startBN.setText("start time : " + start_hour);
+                    start_minute = materialTimePicker.getMinute();
+                    timeDialog_startBN.setText("start time : " + time);
                 } else if (title.equalsIgnoreCase("Select End Time")) {
                     end_hour = materialTimePicker.getHour();
-                    timeDialog_endBN.setText("end time : " + end_hour);
+                    end_minute = materialTimePicker.getMinute();
+                    timeDialog_endBN.setText("end time : " + time);
                 }
             }
         });
@@ -173,11 +186,14 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
             Toast.makeText(activity, "Choose end time.", Toast.LENGTH_SHORT).show();
         } else {
             SharedPreferences.Editor editor = activity.getSharedPreferences("deviceDetails", MODE_PRIVATE).edit();
-            editor.putInt("peekTimeStart", start_hour);
-            editor.putInt("peekTimeEnd", end_hour);
+            editor.putInt("peekTimeStartHour", start_hour);
+            editor.putInt("peekTimeStartMinute", start_minute);
+            editor.putInt("peekTimeEndHour", end_hour);
+            editor.putInt("peekTimeEndMinute", end_minute);
             editor.apply();
             editor.commit();
             Toast.makeText(activity, "Peek Time setting Changed.", Toast.LENGTH_SHORT).show();
+            timeDialog.dismiss();
         }
     }
 }

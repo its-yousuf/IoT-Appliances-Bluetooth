@@ -15,6 +15,8 @@ import com.example.bluetoothdummy.R;
 
 import java.util.Random;
 
+import static android.content.Context.MODE_PRIVATE;
+
 public class PeekTimeService extends BroadcastReceiver {
 
     private String channelID = "BluetoothDummy";
@@ -22,13 +24,27 @@ public class PeekTimeService extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         createNotificationChannel(context);
+        Integer start_hour = context.getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartHour", -1);
+        Integer start_minute = context.getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartMinute", -1);
+        String starTime = null;
+        if (start_hour == -1) {
+            starTime = "06:00 PM";
+        } else {
+            if (start_hour < 12 && start_hour >= 0) {
+                starTime = String.format("%02d", start_hour) + ":" +
+                        String.format("%02d", start_minute) + " AM";
+            } else {
+                starTime = String.format("%02d", start_hour - 12) + ":" +
+                        String.format("%02d", start_minute) +  " PM";
+            }
+        }
         Notification notification = new NotificationCompat.Builder(context, channelID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(context.getResources().getColor(R.color.yellowColorLight))
                 .setContentTitle("Peek Time Alert")
-                .setContentText("Its 06:00 PM, peek time has been reached time to close some appliances.")
+                .setContentText("Its " + starTime + " , peek time has been reached time to close some appliances.")
                 .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText("Its 06:00 PM, peek time has been reached time to close some appliances."))
+                        .bigText("Its " + starTime + " , peek time has been reached time to close some appliances."))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .build();

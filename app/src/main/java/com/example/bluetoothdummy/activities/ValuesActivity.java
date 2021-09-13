@@ -323,17 +323,34 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         Intent intent = new Intent(this, PeekTimeService.class);
         pendingIntent = PendingIntent.getBroadcast(this, 0, intent, 0);
         alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+        Integer start_hour = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartHour", -1);
+        Integer start_minute = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartMinute", -1);
+        Log.e(TAG, "createService: " + start_hour + " : " + start_minute );
+        String starTime = null;
+        if (start_hour == -1) {
+            starTime = "06:00 PM";
+            start_hour = 18;
+            start_minute = 0;
+        } else {
+            if (start_hour < 12 && start_hour >= 0) {
+                starTime = String.format("%02d", start_hour) + ":" +
+                        String.format("%02d", start_minute) + " AM";
+            } else {
+                starTime = String.format("%02d", start_hour - 12) + ":" +
+                        String.format("%02d", start_minute) +  " PM";
+            }
+        }
         Calendar alarmStartTime = Calendar.getInstance();
         Calendar now = Calendar.getInstance();
-        alarmStartTime.set(Calendar.HOUR_OF_DAY, 18);
-        alarmStartTime.set(Calendar.MINUTE, 00);
+        alarmStartTime.set(Calendar.HOUR_OF_DAY, start_hour);
+        alarmStartTime.set(Calendar.MINUTE, start_minute);
         alarmStartTime.set(Calendar.SECOND, 0);
         if (now.after(alarmStartTime)) {
             alarmStartTime.add(Calendar.DATE, 1);
             Log.e(TAG,"Adding a day");
         }
         alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, alarmStartTime.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pendingIntent);
-        Toast.makeText(activity, "Peak time reminder for 06:00 PM created.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "Peak time reminder for " + starTime + " created.", Toast.LENGTH_SHORT).show();
         checkForCombinedUnitOption();
         sendData(applianceModel.getIdentifier_unit_peak());
         commonBN.setText(R.string.text_list);

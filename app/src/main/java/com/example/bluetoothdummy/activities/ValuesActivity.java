@@ -169,7 +169,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         if (position == 0) {
             showCheckApplianceDialog();
         } else if (position == 1) {
-            showAlertDialog("Enter Units", "Unit", true, 1);
+            showAlertDialog("Enter Units / Month", "Unit", true, 1);
         } else if (position == 2) {
             createService();
         } else if (position == 3) {
@@ -402,7 +402,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
 
     private void setUpOptionDropdownMenu() {
         optionsList = new ArrayList<>();
-        optionsList.add("Combined Units");
+        optionsList.add("Centralized Units / Day");
         optionsList.add("Unit/Month");
         optionsList.add("Peak Time");
         optionsList.add("Particular Time");
@@ -519,7 +519,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         utilityClass.putValueInSharedPreference("input", device_data[1]);
         String[] entries = device_data[1].split(";");
         String[] values = entries[applianceModel.getId() - 1].split(",");
-        Log.e(TAG, "Device " + applianceModel.getId() + " Entry: " + entries[applianceModel.getId() - 1]);
+        Log.e(TAG, "Device " + (applianceModel.getId() - 1) + " Entry: " + entries[applianceModel.getId() - 1]);
         valueModelList = new ArrayList<>();
         valueModelsArray = new ValueModel[7];
         isVoltageValueGiven = false;
@@ -659,7 +659,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
         if (id_List.size() < 1) {
             Toast.makeText(activity, "Please select at least 2 devices.", Toast.LENGTH_SHORT).show();
         } else {
-            showAlertDialog("Enter Units", "Units", true, 1);
+            showAlertDialog("Enter Units / Day", "Units", true, 1);
             applianceDialog.dismiss();
         }
     }

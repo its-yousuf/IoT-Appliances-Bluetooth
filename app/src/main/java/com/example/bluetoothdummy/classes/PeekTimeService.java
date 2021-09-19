@@ -41,7 +41,7 @@ public class PeekTimeService extends BroadcastReceiver {
         Notification notification = new NotificationCompat.Builder(context, channelID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(context.getResources().getColor(R.color.yellowColorLight))
-                .setContentTitle("Peek Time Alert")
+                .setContentTitle("Peak Time Alert")
                 .setContentText("Its " + starTime + " , peek time has been reached time to close some appliances.")
                 .setStyle(new NotificationCompat.BigTextStyle()
                         .bigText("Its " + starTime + " , peek time has been reached time to close some appliances."))

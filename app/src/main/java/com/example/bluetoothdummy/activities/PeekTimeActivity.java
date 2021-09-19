@@ -43,7 +43,7 @@ public class PeekTimeActivity extends AppCompatActivity implements View.OnClickL
         utilityClass = new UtilityClass(activity);
         // Appliance UI
         toolbarTitleTV = findViewById(R.id.toolbarTitleTV);
-        toolbarTitleTV.setText("Peek Time");
+        toolbarTitleTV.setText("Peak Time");
         applianceRV = findViewById(R.id.applianceRV);
         applianceRV.setLayoutManager(new LinearLayoutManager(this));
         applianceRV.setHasFixedSize(true);
@@ -62,23 +62,23 @@ public class PeekTimeActivity extends AppCompatActivity implements View.OnClickL
         List<ApplianceModel> applianceModelList = new ArrayList<>();
         Integer position = utilityClass.getOptionPosition(1);
         if (position == 2) {
-            applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Bulb", 2, 1, 25, 41, 42, 61));
+            applianceModelList.add(new ApplianceModel(1, R.drawable.ic_bulb, "Device 1", 2, 1, 25, 41, 42, 61));
         }
         position = utilityClass.getOptionPosition(2);
         if (position == 2) {
-            applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Air Conditioner", 4, 3, 26, 43, 44, 62));
+            applianceModelList.add(new ApplianceModel(2, R.drawable.ic_air_conditioner, "Device 2", 4, 3, 26, 43, 44, 62));
         }
         position = utilityClass.getOptionPosition(3);
         if (position == 2) {
-            applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Lamp", 6, 5, 27, 45, 46, 63));
+            applianceModelList.add(new ApplianceModel(3, R.drawable.ic_lamp, "Device 3", 6, 5, 27, 45, 46, 63));
         }
         position = utilityClass.getOptionPosition(4);
         if (position == 2) {
-            applianceModelList.add(new ApplianceModel(4, R.drawable.ic_refrigerator, "Refrigerator", 8, 7, 28, 47, 48, 64));
+            applianceModelList.add(new ApplianceModel(4, R.drawable.ic_refrigerator, "Device 4", 8, 7, 28, 47, 48, 64));
         }
         position = utilityClass.getOptionPosition(5);
         if (position == 2) {
-            applianceModelList.add(new ApplianceModel(5, R.drawable.ic_television, "Television", 11, 9, 29, 49, 50, 65));
+            applianceModelList.add(new ApplianceModel(5, R.drawable.ic_television, "Device 5", 11, 9, 29, 49, 50, 65));
         }
         ApplianceOnOffRVAdapter adapter = new ApplianceOnOffRVAdapter(applianceModelList, utilityClass);
         applianceRV.setAdapter(adapter);

@@ -192,7 +192,7 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
             editor.putInt("peekTimeEndMinute", end_minute);
             editor.apply();
             editor.commit();
-            Toast.makeText(activity, "Peek Time setting Changed.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, "Peak Time setting Changed.", Toast.LENGTH_SHORT).show();
             timeDialog.dismiss();
         }
     }

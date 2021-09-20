@@ -147,6 +147,32 @@ public class AppliancesActivity extends AppCompatActivity implements View.OnClic
         timeDialog_okBN.setOnClickListener(this);
         timeDialog_startBN.setOnClickListener(this);
         timeDialog_endBN.setOnClickListener(this);
+
+        bindPreviousValues();
+    }
+
+    private void bindPreviousValues() {
+        if (getSharedPreferences("deviceDetails", MODE_PRIVATE).contains("peekTimeStartHour")) {
+            Integer start_hour = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartHour", -1);
+            Integer start_minute = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeStartMinute", -1);
+            if (start_hour < 12 && start_hour >= 0) {
+                timeDialog_startBN.setText("Start Time: " + String.format("%02d", start_hour) + ":" +
+                        String.format("%02d", start_minute) + " AM");
+            } else {
+                timeDialog_startBN.setText("Start Time: " + String.format("%02d", start_hour - 12) + ":" +
+                        String.format("%02d", start_minute) + " PM");
+            }
+
+            Integer end_hour = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeEndHour", -1);
+            Integer end_minute = getSharedPreferences("deviceDetails", MODE_PRIVATE).getInt("peekTimeEndMinute", -1);
+            if (end_hour < 12 && end_hour >= 0) {
+                timeDialog_endBN.setText("End Time: " + String.format("%02d", end_hour) + ":" +
+                        String.format("%02d", end_minute) + " AM");
+            } else {
+                timeDialog_endBN.setText("End Time: " + String.format("%02d", end_hour - 12) + ":" +
+                        String.format("%02d", end_minute) + " PM");
+            }
+        }
     }
 
     private void timePickerMethod(String title) {

@@ -403,7 +403,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
     private void setUpOptionDropdownMenu() {
         optionsList = new ArrayList<>();
         optionsList.add("Centralized Units / Day");
-        optionsList.add("Unit/Month");
+        optionsList.add("Units / Month");
         optionsList.add("Peak Time");
         optionsList.add("Particular Time");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_dropdown_item_1line, optionsList);
@@ -505,7 +505,7 @@ public class ValuesActivity extends AppCompatActivity implements View.OnClickLis
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "showData: Exception: " + e);
-                    e.printStackTrace();
+                    showData();
                 }
             }
         };

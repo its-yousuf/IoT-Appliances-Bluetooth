@@ -42,9 +42,9 @@ public class PeekTimeService extends BroadcastReceiver {
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(context.getResources().getColor(R.color.yellowColorLight))
                 .setContentTitle("Peak Time Alert")
-                .setContentText("Its " + starTime + " , peek time has been reached time to close some appliances.")
+                .setContentText("Its " + starTime + " , peak time has been reached time to close some appliances.")
                 .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText("Its " + starTime + " , peek time has been reached time to close some appliances."))
+                        .bigText("Its " + starTime + " , peak time has been reached time to close some appliances."))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .build();
